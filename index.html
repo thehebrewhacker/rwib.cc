@@ -47,9 +47,9 @@
   .lock { background: none; border: 1.5px solid var(--ink); border-radius: 999px; padding: 7px 16px; font-family: var(--mono); font-size: 12px; cursor: pointer; }
   .lock:hover { background: var(--ink); color: var(--bg); }
   .tiles { display: grid; gap: 16px; margin-top: 28px; }
-  @media (min-width: 680px) { .tiles { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 680px) { .tiles { grid-template-columns: 1fr 1fr; } .tile { min-height: clamp(260px, 62vh, 560px) !important; } }
   .tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; text-align: left; cursor: pointer; border: 0; border-radius: 28px;
-    min-height: clamp(260px, 62vh, 560px); padding: clamp(22px, 3vw, 34px); overflow: hidden; transition: transform .2s ease; }
+    min-height: max(190px, calc((100vh - 150px) / 2)); min-height: max(190px, calc((100dvh - 150px) / 2)); padding: clamp(22px, 3vw, 34px); overflow: hidden; transition: transform .2s ease; }
   .tile:hover { transform: translateY(-4px); }
   .tile:active { transform: scale(.985); }
   .tile.shua { background: var(--accent); color: var(--ink); }
