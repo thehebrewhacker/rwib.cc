@@ -456,7 +456,7 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener('hashchange', route);
-  $('secBack').addEventListener('click', () => { if (history.length > 1 && location.hash) history.back(); else location.hash = ''; setTimeout(route, 50); });
+  $('secBack').addEventListener('click', () => { history.pushState(null, '', location.pathname + location.search); route(); });
 
   function row(it, small) {
     const isLink = it.t === 'link';
@@ -612,14 +612,14 @@
   function canShare(file) { try { return !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; } }
   async function doShare() { if (!shareFile) return; try { await navigator.share({ files: [shareFile], title: shareFile.name }); } catch (e) {} }
   const abs = p => '/' + p.split('/').map(encodeURIComponent).join('/');
+  function setFrame(fn) { const old = $('frame2'), f = document.createElement('iframe'); f.id = 'frame2'; f.title = 'Viewer'; f.style.display = old.style.display; if (fn) fn(f); old.replaceWith(f); return f; }
   function openItem(it) {
     const seq = ++openSeq; shareFile = null;
-    const dl = $('dl'), sh = $('share'), of = $('openFull'), fc = $('fileCard'), fr = $('frame2');
-    dl.style.display = sh.style.display = of.style.display = 'none'; fc.style.display = 'none'; fr.style.display = '';
-    fr.removeAttribute('src'); fr.removeAttribute('srcdoc');
+    const dl = $('dl'), sh = $('share'), of = $('openFull'), fc = $('fileCard');
+    dl.style.display = sh.style.display = of.style.display = 'none'; fc.style.display = 'none'; $('frame2').style.display = '';
     const url = abs(it.path);
     if (it.t === 'page') {
-      fr.src = url; of.href = url; of.textContent = 'New tab'; of.style.display = '';
+      setFrame(f => { f.src = url; }); of.href = url; of.textContent = 'New tab'; of.style.display = '';
     } else {
       const name = it.path.split('/').pop(), view = VIEW[ext_(name)];
       dl.href = url; dl.download = name; dl.style.display = '';
@@ -629,14 +629,14 @@
         if (canShare(file)) { shareFile = file; sh.style.display = ''; if (fc.style.display === 'flex') $('fcShare').style.display = ''; }
       }).catch(() => {});
       if (view === 'image') {
-        fr.srcdoc = `<body style="margin:0;background:#111;display:grid;place-items:center;min-height:100vh"><img src="${url}" style="max-width:100%;max-height:100vh"></body>`;
+        setFrame(f => { f.srcdoc = `<body style="margin:0;background:#111;display:grid;place-items:center;min-height:100vh"><img src="${url}" style="max-width:100%;max-height:100vh"></body>`; });
       } else if (view === 'text') {
-        fr.srcdoc = '<body style="margin:0;background:#141414;color:#6a6a64;font:13px monospace;padding:18px">Loading…</body>';
-        fetch(url).then(r => r.text()).then(t => { if (seq === openSeq) fr.srcdoc = `<body style="margin:0;background:#141414;color:#e2ddd4"><pre style="margin:0;padding:18px;font:13px/1.55 'DM Mono',ui-monospace,monospace;white-space:pre-wrap;word-break:break-word">${esc(t)}</pre></body>`; });
+        setFrame(f => { f.srcdoc = '<body style="margin:0;background:#141414;color:#6a6a64;font:13px monospace;padding:18px">Loading…</body>'; });
+        fetch(url).then(r => r.text()).then(t => { if (seq === openSeq) setFrame(f => { f.srcdoc = `<body style="margin:0;background:#141414;color:#e2ddd4"><pre style="margin:0;padding:18px;font:13px/1.55 'DM Mono',ui-monospace,monospace;white-space:pre-wrap;word-break:break-word">${esc(t)}</pre></body>`; }); });
       } else if (view === 'pdf') {
-        fr.src = url; of.href = url; of.textContent = 'Open'; of.style.display = '';
+        setFrame(f => { f.src = url; }); of.href = url; of.textContent = 'Open'; of.style.display = '';
       } else {
-        fr.style.display = 'none'; fc.style.display = 'flex';
+        setFrame(f => { f.style.display = 'none'; }); fc.style.display = 'flex';
         $('fcIc').textContent = fileIcon(name); $('fcName').textContent = name; $('fcSize').textContent = size(it.size);
         $('fcSave').href = url; $('fcSave').download = name;
         $('fcShare').style.display = shareFile ? '' : 'none';
@@ -648,7 +648,7 @@
   }
   $('share').addEventListener('click', doShare);
   $('fcShare').addEventListener('click', doShare);
-  function closeViewer() { openSeq++; $('viewer').classList.remove('open'); const fr = $('frame2'); fr.removeAttribute('srcdoc'); fr.removeAttribute('src'); }
+  function closeViewer() { openSeq++; $('viewer').classList.remove('open'); setFrame(null); }
   $('back').addEventListener('click', () => { if (history.state && history.state.v) history.back(); else closeViewer(); });
   window.addEventListener('popstate', () => { if ($('viewer').classList.contains('open')) closeViewer(); });
   $('lockBtn').addEventListener('click', () => { try { sessionStorage.removeItem(IN_KEY); } catch (e) {} location.replace(location.pathname); });
