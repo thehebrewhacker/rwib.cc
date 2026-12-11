@@ -454,7 +454,7 @@
     const ic = it.t === 'page' ? '🌐' : it.t === 'file' ? fileIcon(it.path) : /claude\.ai/.test(it.url) ? '✳️' : /github\.com/.test(it.url) ? '⌨️' : '↗';
     a.appendChild(el('div', 'ai', ic));
     const tx = el('div', 'atx'); tx.appendChild(el('div', 'at', it.title));
-    tx.appendChild(el('div', 'ad', it.t === 'page' ? 'Open the page' : it.t === 'file' ? 'Download · ' + size(it.size) : /claude\.ai/.test(it.url) ? 'Opens on Claude' : 'Opens in a new tab'));
+    tx.appendChild(el('div', 'ad', it.t === 'page' ? 'Open the page' : it.t === 'file' ? (VIEW[ext_(it.path)] ? 'Open' : 'Download') + ' · ' + size(it.size) : /claude\.ai/.test(it.url) ? 'Opens on Claude' : 'Opens in a new tab'));
     a.appendChild(tx);
     return a;
   }
