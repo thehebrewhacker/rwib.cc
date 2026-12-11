@@ -1,0 +1,15 @@
+Changes for CYD PC v4.5 (The Shire theme). Start from the v4.4 project in this session, then build and flash the full .bin at 0x0 in DIO mode, like v4.4.
+
+1. Armory pictures. With The Shire theme on, each Armory entry shows a real picture when one is on the SD card at /armory/<id>.jpg (for example /armory/sting.jpg), scaled to fit the picture area. If the file is missing, fall back to the current drawing. Write /armory/README.txt to the SD card listing every expected file name and the best size. Don't put any pictures inside the firmware.
+
+2. New characters app, "Who's Who" (Shire name "Book of Names"), shown only in The Shire theme like the Armory. List the main characters from The Hobbit, The Lord of the Rings and The Silmarillion (at least 40), grouped as Hobbits, Wizards, Elves, Dwarves, Men and Enemies. Tap a name for a page with their race, home, and a few lines on who they are, written in your own words. Show a portrait from /people/<id>.jpg on the SD card if there is one, otherwise a simple drawn crest. Swipe left or right to flip between people.
+
+3. Make The Shire theme much more Hobbit and Lord of the Rings across the whole device, not just the home screen:
+   - parchment-and-ink styling on every app screen and dialog
+   - a Middle-earth map-style home wallpaper
+   - Shire Reckoning date and hobbit meal times (second breakfast, elevenses and so on) on the clock
+   - themed click and alert sounds, and a gold ring loading spinner
+   - themed names and wording for every app, menu and message that still shows normal text
+   Keep all art and text original: no movie logos, film stills or copied artwork.
+
+Keep everything else as it is in v4.4.

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OLED screens</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B8441A}a:hover{color:#8A2E1A}
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; box-sizing: border-box; padding: 52px 64px; background: #F2F4F6; color: #16202A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 30px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #B8441A; font-weight: 600">0.96″ OLED · 128 × 64 PIXELS · SHOWN AT 2.75×</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 42px; line-height: 1.05; font-weight: 700">What the screen shows</h1>
+</header>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 32px">
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #07090B; border-radius: 10px; padding: 10px">
+<div style="position: relative; width: 352px; height: 176px; background: #000000; font-family: VT323, monospace; color: {{oled}}; overflow: hidden">
+<div style="position: absolute; left: 8px; top: 4px; display: flex; align-items: center; gap: 6px; font-size: 22px">
+<span style="width: 30px; height: 14px; box-sizing: border-box; border: 2px solid {{oled}}; padding: 2px; display: flex"><span style="width: 18px; height: 6px; background: {{oled}}"></span></span>87%</div>
+<div style="position: absolute; right: 8px; top: 4px; font-size: 22px">READY</div>
+<div style="position: absolute; left: 0; top: 34px; width: 352px; height: 1px; background: {{oled}}; opacity: 0.5"></div>
+<div style="position: absolute; left: 0; top: 54px; width: 352px; text-align: center; font-size: 46px; line-height: 1">HOLD TO ASK</div>
+<div style="position: absolute; left: 0; top: 130px; width: 352px; text-align: center; font-size: 22px">36 words · offline</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">01 · Idle</strong><span style="font-size: 13px; line-height: 1.5; color: #4A5563">Battery, status, and one instruction. It drops to sleep after 30 s.</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #07090B; border-radius: 10px; padding: 10px">
+<div style="position: relative; width: 352px; height: 176px; background: #000000; font-family: VT323, monospace; color: {{oled}}; overflow: hidden">
+<div style="position: absolute; left: 8px; top: 4px; display: flex; align-items: center; gap: 8px; font-size: 22px"><span style="width: 12px; height: 12px; border-radius: 50%; background: {{oled}}"></span>LISTENING</div>
+<div style="position: absolute; right: 8px; top: 4px; font-size: 22px">0:04</div>
+<div style="position: absolute; left: 8px; top: 42px; font-size: 38px; line-height: 1">x² + 3 x −</div>
+<div style="position: absolute; left: 8px; top: 92px; font-size: 22px">heard: “minus”</div>
+<div style="position: absolute; left: 8px; bottom: 8px; display: flex; align-items: flex-end; gap: 4px; height: 30px">
+<span style="width: 8px; height: 8px; background: {{oled}}"></span>
+<span style="width: 8px; height: 16px; background: {{oled}}"></span>
+<span style="width: 8px; height: 26px; background: {{oled}}"></span>
+<span style="width: 8px; height: 30px; background: {{oled}}"></span>
+<span style="width: 8px; height: 20px; background: {{oled}}"></span>
+<span style="width: 8px; height: 12px; background: {{oled}}"></span>
+<span style="width: 8px; height: 22px; background: {{oled}}"></span>
+<span style="width: 8px; height: 10px; background: {{oled}}"></span>
+<span style="width: 8px; height: 6px; background: {{oled}}"></span>
+<span style="width: 8px; height: 4px; background: {{oled}}"></span>
+</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">02 · Listening</strong><span style="font-size: 13px; line-height: 1.5; color: #4A5563">The problem builds up one word at a time, so you can see a mistake right away and say “back”.</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #07090B; border-radius: 10px; padding: 10px">
+<div style="position: relative; width: 352px; height: 176px; background: #000000; font-family: VT323, monospace; color: {{oled}}; overflow: hidden">
+<div style="position: absolute; left: 8px; top: 4px; font-size: 22px">x²+3x−4=0</div>
+<div style="position: absolute; right: 8px; top: 4px; font-size: 22px">ANS</div>
+<div style="position: absolute; left: 0; top: 34px; width: 352px; height: 1px; background: {{oled}}; opacity: 0.5"></div>
+<div style="position: absolute; left: 8px; top: 48px; font-size: 52px; line-height: 1">x = 1</div>
+<div style="position: absolute; left: 8px; top: 102px; font-size: 52px; line-height: 1">x = −4</div>
+<div style="position: absolute; right: 8px; bottom: 6px; font-size: 22px">tap: steps ›</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">03 · Answer</strong><span style="font-size: 13px; line-height: 1.5; color: #4A5563">The problem stays on top so you can check it heard you right, with the answer big below it.</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #07090B; border-radius: 10px; padding: 10px">
+<div style="position: relative; width: 352px; height: 176px; background: #000000; font-family: VT323, monospace; color: {{oled}}; overflow: hidden">
+<div style="position: absolute; left: 8px; top: 4px; font-size: 22px">STEP 2/3</div>
+<div style="position: absolute; right: 8px; top: 4px; font-size: 22px">factor</div>
+<div style="position: absolute; left: 0; top: 34px; width: 352px; height: 1px; background: {{oled}}; opacity: 0.5"></div>
+<div style="position: absolute; left: 8px; top: 46px; font-size: 22px">need two numbers that</div>
+<div style="position: absolute; left: 8px; top: 68px; font-size: 22px">× to −4 and + to 3</div>
+<div style="position: absolute; left: 8px; top: 102px; font-size: 40px; line-height: 1">(x+4)(x−1)=0</div>
+<div style="position: absolute; right: 8px; bottom: 6px; font-size: 22px">‹ ›</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">04 · Steps</strong><span style="font-size: 13px; line-height: 1.5; color: #4A5563">Quadratics show the factoring or the formula. Tap on the Stick, or turn the knob on the Pager.</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #07090B; border-radius: 10px; padding: 10px">
+<div style="position: relative; width: 352px; height: 176px; background: #000000; font-family: VT323, monospace; color: {{oled}}; overflow: hidden">
+<svg width="352" height="176" viewBox="0 0 128 64" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+<line x1="0" y1="42" x2="128" y2="42" stroke="{{oled}}" stroke-width="0.6" opacity="0.6" shape-rendering="crispEdges"></line>
+<line x1="85" y1="0" x2="85" y2="64" stroke="{{oled}}" stroke-width="0.6" opacity="0.6" shape-rendering="crispEdges"></line>
+<polyline points="0,0 7.1,12.8 14.1,24 21.2,33.8 28.2,42 35.3,48.8 42.3,54 49.4,57.8 56.4,60 63.5,60.8 70.6,60 77.6,57.8 84.7,54 91.7,48.8 98.8,42 105.8,33.8 112.9,24 119.9,12.8 127,0" fill="none" stroke="{{oled}}" stroke-width="1.1"></polyline>
+<rect x="26.7" y="40.5" width="3" height="3" fill="{{oled}}"></rect>
+<rect x="97.3" y="40.5" width="3" height="3" fill="{{oled}}"></rect>
+</svg>
+<div style="position: absolute; left: 0; top: 4px; width: 352px; text-align: center; font-size: 22px">y = x²+3x−4</div>
+<div style="position: absolute; left: 60px; top: 122px; font-size: 20px">−4</div>
+<div style="position: absolute; left: 276px; top: 122px; font-size: 20px">1</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">05 · Graph</strong><span style="font-size: 13px; line-height: 1.5; color: #4A5563">Say “graph” instead of “equals”. It picks the window automatically and marks where the curve crosses zero.</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="align-self: flex-start; background: #07090B; border-radius: 10px; padding: 10px">
+<div style="position: relative; width: 352px; height: 176px; background: #000000; font-family: VT323, monospace; color: {{oled}}; overflow: hidden">
+<div style="position: absolute; left: 8px; top: 4px; font-size: 22px">NOT SURE</div>
+<div style="position: absolute; left: 0; top: 34px; width: 352px; height: 1px; background: {{oled}}; opacity: 0.5"></div>
+<div style="position: absolute; left: 8px; top: 44px; font-size: 22px">x² + 3 x − ?</div>
+<div style="position: absolute; left: 8px; top: 76px; font-size: 22px">did you say:</div>
+<div style="position: absolute; left: 8px; top: 102px; display: flex; gap: 14px; font-size: 38px; line-height: 1">
+<span style="background: {{oled}}; color: #000000; padding: 0 8px">SIX</span><span style="padding: 0 8px">EX</span>
+</div>
+<div style="position: absolute; right: 8px; bottom: 6px; font-size: 22px">tap ›</div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 3px"><strong style="font-size: 15px">06 · Not sure</strong><span style="font-size: 13px; line-height: 1.5; color: #4A5563">When two words score close, it asks instead of guessing. Tap to pick one, or say it again.</span></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"oled":{"editor":"color","default":"#DDEBFF","options":["#DDEBFF","#5CC8FF","#FFD84D"]},"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { oled: this.props.oled ?? '#DDEBFF' };
+  }
+}
+</script>
+</body>
+</html>

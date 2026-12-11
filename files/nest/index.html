@@ -1,0 +1,251 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Nest Setup Walkthrough</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* Single readable column, phone-first, steps with screenshots inline */
+:root{--bg:#f6f8f7;--fg:#1d2624;--muted:#55635f;--accent:#0b7a63;--line:#d6dfdc;--card:#ffffff;--code:#e8efec;
+--body:"Source Sans 3",system-ui,-apple-system,sans-serif;--display:"Source Serif 4",Georgia,serif;--mono:ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a19;--fg:#e4ecea;--muted:#9fb0ab;--accent:#4cc3a5;--line:#2c3734;--card:#1c2423;--code:#25302e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a19;--fg:#e4ecea;--muted:#9fb0ab;--accent:#4cc3a5;--line:#2c3734;--card:#1c2423;--code:#25302e;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:17px/1.6 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 56px}
+main{max-width:680px;margin:0 auto}
+h1{font-family:var(--display);font-size:1.9rem;line-height:1.2;text-wrap:balance;margin:.2em 0 .6em}
+h2{font-family:var(--display);font-size:1.35rem;margin:2em 0 .5em;padding-top:1em;border-top:1px solid var(--line);color:var(--accent);text-wrap:balance}
+p,li{max-width:65ch}
+ol,ul{padding-left:1.4em}
+li{margin:.5em 0}
+strong{font-weight:700}
+code{font-family:var(--mono);font-size:.85em;background:var(--code);padding:.1em .35em;border-radius:4px;word-break:break-all}
+img{display:block;max-width:100%;height:auto;margin:.8em 0 1.2em;border:1px solid var(--line);border-radius:6px;background:#fff}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+a{color:var(--accent)}
+</style>
+<main>
+<h1
+id="adding-nest-thermostats-to-home-assistant-screen-by-screen">Adding
+Nest thermostats to Home Assistant, screen by screen</h1>
+<p>The screenshots come from the official Home Assistant docs. Google
+changes these pages from time to time, so colors and layout may look a
+little different on your screen, but the button names below match the
+current docs (checked October 2026).</p>
+<p>Do this on a computer, signed in to the <strong>same Google account
+that owns your Nest thermostats</strong>. Keep a note open (Notes app,
+etc.) to paste four values into as you go:</p>
+<ul>
+<li>Cloud Project ID</li>
+<li>OAuth Client ID</li>
+<li>OAuth Client Secret</li>
+<li>Device Access Project ID</li>
+</ul>
+<p>Before you start, update Home Assistant (Settings &gt; System &gt;
+Updates). Google changed the setup in 2025 and older versions fail.</p>
+<hr />
+<h2 id="part-1-create-a-google-cloud-project">Part 1. Create a Google
+Cloud project</h2>
+<ol type="1">
+<li><p>Go to
+<strong>console.cloud.google.com/apis/credentials</strong>.</p></li>
+<li><p>If you've never used it, you'll see a page asking you to pick or
+create a project. Click <strong>Create Project</strong>.</p>
+<p><img src="img/api_project_needed.png"
+alt="No project yet" /></p></li>
+<li><p>Type a name like <code>Home Assistant</code> and click
+<strong>Create</strong>. Wait a few seconds for the bell icon to say
+it's done.</p></li>
+<li><p>Go to <strong>console.cloud.google.com/home/dashboard</strong>.
+The <strong>Project info</strong> box shows the <strong>Project
+ID</strong> (lowercase with dashes, like
+<code>home-assistant-123456</code>). Copy it to your note as
+<strong>Cloud Project ID</strong>.</p>
+<p><img src="img/console_project_id.png"
+alt="Project ID on the dashboard" /></p></li>
+<li><p>Go to <strong>console.cloud.google.com/apis/library</strong>. In
+the search box, type <code>Smart Device Management</code>, click the
+result, then click the blue <strong>Enable</strong> button.</p>
+<p><img src="img/enable_sdm_api.png"
+alt="Enable Smart Device Management API" /></p></li>
+<li><p>Go back to the library, search <code>Cloud Pub/Sub API</code>,
+click it, and click <strong>Enable</strong>.</p></li>
+</ol>
+<h2 id="part-2-set-up-the-consent-screen">Part 2. Set up the consent
+screen</h2>
+<ol start="7" type="1">
+<li><p>Go to <strong>console.cloud.google.com/auth/branding</strong>. If
+you see <strong>Get started</strong>, click it and follow the short
+wizard:</p>
+<ul>
+<li>App name: <code>Home Assistant</code></li>
+<li>User support email: pick your email</li>
+<li>Audience / user type: <strong>External</strong></li>
+<li>Contact email: your email</li>
+<li>Tick the agree box and click <strong>Create</strong>.</li>
+</ul></li>
+<li><p>Click <strong>Branding</strong> in the left menu and make sure
+App name, User support email and Developer contact email are filled in.
+Leave logo and domains <strong>empty</strong>. Click
+<strong>Save</strong>.</p></li>
+<li><p>Click <strong>Audience</strong> in the left menu.</p>
+<ul>
+<li>Under <strong>Test users</strong>, click <strong>+ Add
+users</strong>, enter your Gmail address, and click
+<strong>Save</strong>.</li>
+<li>Under <strong>Publishing status</strong>, click <strong>Publish
+app</strong>, then <strong>Confirm</strong>. It should now say
+<strong>In production</strong>.</li>
+</ul>
+<p>This matters: if it stays on <strong>Testing</strong>, Home Assistant
+gets logged out every 7 days. The warning about "available to any user"
+is normal and doesn't expose your Nest data.</p></li>
+</ol>
+<h2 id="part-3-create-the-login-credentials">Part 3. Create the login
+credentials</h2>
+<ol start="10" type="1">
+<li><p>Go to <strong>console.cloud.google.com/apis/credentials</strong>
+and click <strong>+ Create Credentials</strong> at the top.</p>
+<p><img src="img/create_credentials.png"
+alt="Create credentials button" /></p></li>
+<li><p>Choose <strong>OAuth client ID</strong> from the drop-down.</p>
+<p><img src="img/oauth_client_id.png"
+alt="OAuth client ID option" /></p></li>
+<li><p>Fill in the form:</p>
+<ul>
+<li>Application type: <strong>Web application</strong></li>
+<li>Name: anything, like <code>Home Assistant</code></li>
+<li>Scroll to <strong>Authorized redirect URIs</strong>, click <strong>+
+Add URI</strong>, and paste exactly:
+<code>https://my.home-assistant.io/redirect/oauth</code></li>
+<li>Click <strong>Create</strong>.</li>
+</ul>
+<p><img src="img/oauth_redirect_uri.png"
+alt="Redirect URI filled in" /></p></li>
+<li><p>A box titled <strong>OAuth client created</strong> pops up. Copy
+the <strong>Client ID</strong> and <strong>Client secret</strong> into
+your note <strong>now</strong>. Google won't show the secret again.</p>
+<p><img src="img/oauth_created.png"
+alt="OAuth client created" /></p></li>
+</ol>
+<h2 id="part-4-pay-the-us5-and-create-a-device-access-project">Part 4.
+Pay the US$5 and create a Device Access project</h2>
+<ol start="14" type="1">
+<li><p>Go to <strong>console.nest.google.com/device-access</strong>.</p>
+<p><img src="img/device_access.png"
+alt="Device Access registration" /></p></li>
+<li><p>Tick <strong>Accept the Terms of Service</strong> and click
+<strong>Continue to Payment</strong>. Pay the one-time US$5 with Google
+Pay.</p>
+<p><img src="img/accept_terms.png" alt="Accept terms" /></p></li>
+<li><p>You'll land on the Device Access Console. Click <strong>Create
+project</strong>.</p></li>
+<li><p>Name it <code>Home Assistant</code> and click
+<strong>Next</strong>.</p>
+<p><img src="img/project_name.png" alt="Name the project" /></p></li>
+<li><p>Paste your <strong>OAuth Client ID</strong> (from step 13) and
+click <strong>Next</strong>.</p>
+<p><img src="img/device_access_oauth_client_id.png"
+alt="Paste OAuth Client ID" /></p></li>
+<li><p>Leave <strong>Enable events</strong> <strong>unticked</strong>
+and click <strong>Create project</strong>.</p></li>
+<li><p>The project page shows a <strong>Project ID</strong> (a long code
+with dashes). Copy it to your note as <strong>Device Access Project
+ID</strong>.</p></li>
+</ol>
+<h2 id="part-5-turn-on-live-updates-pubsub">Part 5. Turn on live updates
+(Pub/Sub)</h2>
+<ol start="21" type="1">
+<li><p>Go to
+<strong>console.cloud.google.com/cloudpubsub/topic/list</strong> and
+click <strong>Create Topic</strong>.</p></li>
+<li><p>For <strong>Topic ID</strong> type
+<code>home-assistant-nest</code>. Leave everything else as is and click
+<strong>Create</strong>.</p>
+<p><img src="img/cloud_pubsub_create_topic.png"
+alt="Create topic" /></p>
+<p>Your full topic name is now
+<code>projects/YOUR-CLOUD-PROJECT-ID/topics/home-assistant-nest</code>.</p></li>
+<li><p>Back in the topic list, click your new topic to open it. Open the
+<strong>Permissions</strong> tab and click <strong>Add
+principal</strong>.</p>
+<p><img src="img/cloud_pubsub_add_principal.png"
+alt="Add principal" /></p></li>
+<li><p>In <strong>New principals</strong>, type
+<code>sdm-publisher@googlegroups.com</code>. Under <strong>Assign
+roles</strong>, open <strong>Role</strong>, type
+<code>Pub/Sub Publisher</code>, pick it, and click
+<strong>Save</strong>.</p>
+<p><img src="img/cloud_pubsub_add_principal_role.png"
+alt="Pub/Sub Publisher role" /></p></li>
+<li><p>Go back to <strong>console.nest.google.com/device-access</strong>
+and open your project. Next to <strong>Pub/Sub topic</strong> it should
+say disabled.</p>
+<p><img src="img/device_access_topic_disabled.png"
+alt="Topic disabled" /></p></li>
+<li><p>Click the <strong>⋮</strong> (three dots) next to <strong>Pub/Sub
+topic</strong>, choose <strong>Enable events with PubSub topic</strong>,
+paste your full topic name from step 22, and click <strong>Add &amp;
+Validate</strong>.</p>
+<p><img src="img/device_access_validate_pubsub.png"
+alt="Add and validate" /></p></li>
+<li><p>It should now show the topic as enabled.</p>
+<p><img src="img/device_access_complete.png"
+alt="Events enabled" /></p></li>
+</ol>
+<h2 id="part-6-connect-it-in-home-assistant">Part 6. Connect it in Home
+Assistant</h2>
+<ol start="28" type="1">
+<li><p>In Home Assistant go to <strong>Settings &gt; Devices &amp;
+services &gt; + Add integration</strong>, search <strong>Google
+Nest</strong>, and pick it.</p></li>
+<li><p>It asks for your values one screen at a time. Paste the
+<strong>Cloud Project ID</strong>, then the <strong>Client ID</strong>
+and <strong>Client Secret</strong> (it may also ask you to name these
+credentials), then the <strong>Device Access Project
+ID</strong>.</p></li>
+<li><p>A Google tab opens. Pick your Google account.</p></li>
+<li><p>On the <strong>Google Nest permissions</strong> screen, switch
+everything on (your home and each thermostat) and click
+<strong>Next</strong>.</p>
+<p><img src="img/oauth_approve.png" alt="Nest permissions" /></p></li>
+<li><p>Pick your account again if asked. You'll probably see
+<strong>Google hasn't verified this app</strong>. That's expected, since
+this is your own app. Click <strong>Advanced</strong>, then <strong>Go
+to home-assistant.io (unsafe)</strong>.</p>
+<p><img src="img/oauth_app_verification.png"
+alt="Unverified app warning" /></p></li>
+<li><p>Click <strong>Continue</strong> to allow access.</p>
+<p><img src="img/oauth_grant1.png" alt="Grant access" /></p></li>
+<li><p>A My Home Assistant page asks <strong>Link account to Home
+Assistant?</strong> Click <strong>Link Account</strong>.</p></li>
+<li><p>Back in Home Assistant, pick your
+<code>home-assistant-nest</code> topic and click
+<strong>Submit</strong>.</p>
+<p><img src="img/config_flow_with_topic.png"
+alt="Pick topic" /></p></li>
+<li><p>For the subscription, let it create a new one and click
+<strong>Submit</strong>.</p>
+<p><img src="img/config_flow_subscription.png"
+alt="Pick subscription" /></p></li>
+<li><p>Done. Your thermostats appear under Settings &gt; Devices &amp;
+services &gt; Google Nest as climate devices.</p></li>
+</ol>
+<hr />
+<h2 id="if-something-goes-wrong">If something goes wrong</h2>
+<ul>
+<li><strong>"Can't link to Home Assistant"</strong>: the Client ID
+doesn't match somewhere. In Home Assistant, go to Settings &gt; Devices
+&amp; services, open the ⋮ menu (top right), pick <strong>Application
+credentials</strong>, delete the Nest one, and start Part 6 again. Make
+sure the Device Access project uses the same Client ID and you're signed
+in to the same Google account everywhere.</li>
+<li><strong>"Error 400: redirect_uri_mismatch"</strong>: the redirect
+URI in step 12 has a typo. It must be exactly
+<code>https://my.home-assistant.io/redirect/oauth</code>.</li>
+<li><strong>"No access to partner information"</strong>: the Google
+account you used can't see the Nest home. Use the account that owns it
+in the Google Home app.</li>
+<li><strong>"No eligible Pub/Sub topics found"</strong>: redo Part 5,
+then click <strong>Submit</strong> again.</li>
+</ul>
+</main>
+
+</body></html>

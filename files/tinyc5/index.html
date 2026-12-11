@@ -1,0 +1,113 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>TinyC5 Files</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: single narrow column, a board photo beside a list of download rows (stacks on phones) */
+:root{
+  --bg:#f3f6f2; --surface:#ffffff; --fg:#17201a; --muted:#5b6b60; --line:#d5ddd6;
+  --accent:#1f6b3a; --accent-fg:#ffffff; --warn:#9a4b00;
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1511; --surface:#17201a; --fg:#e4ece6; --muted:#9aaba0; --line:#2b3830;
+  --accent:#4fbf73; --accent-fg:#0b120d; --warn:#f0a35a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1511; --surface:#17201a; --fg:#e4ece6; --muted:#9aaba0; --line:#2b3830;
+  --accent:#4fbf73; --accent-fg:#0b120d; --warn:#f0a35a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 40px;display:grid;gap:20px}
+h1{font-size:1.6rem;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0}
+.top{display:grid;grid-template-columns:160px 1fr;gap:20px;align-items:center}
+.top img{width:100%;border-radius:6px;border:1px solid var(--line);background:#fff}
+@media (max-width:520px){.top{grid-template-columns:1fr}.top img{max-width:180px}}
+ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--line);flex-wrap:wrap}
+li:first-child{border-top:0}
+.name{font-family:var(--mono);font-size:.92rem;overflow-wrap:anywhere}
+.what{color:var(--muted);font-size:.88rem}
+.info{min-width:0;flex:1 1 260px}
+button{font:600 .9rem var(--sans);background:var(--accent);color:var(--accent-fg);border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-variant-numeric:tabular-nums}
+button:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.status{font-size:.85rem;color:var(--muted);min-height:1.3em}
+.status.err{color:var(--warn)}
+.tip{font-size:.88rem;color:var(--muted)}
+.h2{font-size:1.1rem;margin:12px 0 0}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <img src="tinyc5-mini-top.png" alt="Top view of the TinyC5 Mini board layout">
+    <div>
+      <h1>TinyC5 Mini</h1>
+      <p class="sub">ESP32-C5-MINI-1 + IMU + LiPo charger, 22.9 × 49 mm, 30 pins, all assembled parts on the top side. Tap a file to save it.</p>
+    </div>
+  </div>
+  <ul id="list-mini"></ul>
+  <p class="tip">For JLCPCB: upload the Gerbers zip as the PCB, then the BOM and CPL in the assembly step. Pick the ESP32-C5-MINI-1 in JLC's part search (it has no LCSC number in the BOM). Hand-solder the headers and the battery wires.</p>
+  <h2 class="h2">Rev C (larger, 25.4 × 55.5 mm)</h2>
+  <ul id="list"></ul>
+  <p class="status" id="status" role="status"></p>
+</div>
+
+<script>
+const FILES_MINI = [
+  ["tinyc5-mini-gerbers.zip", "Gerbers + drill files (upload to JLCPCB)", "80 KB"],
+  ["tinyc5-mini-BOM-JLC.csv", "Parts list in JLC format", "1 KB"],
+  ["tinyc5-mini-CPL-JLC.csv", "Part positions in JLC format", "1 KB"],
+  ["tinyc5-mini-all.zip", "Everything: KiCad project, fab files, README with pinout, scripts", "784 KB"],
+  ["tinyc5-mini-schematic.pdf", "Schematic", "336 KB"],
+];
+const FILES = [
+  ["tinyc5-gerbers.zip", "Gerbers + drill files (upload to JLCPCB)", "77 KB"],
+  ["tinyc5-BOM-JLC.csv", "Parts list in JLC format", "1 KB"],
+  ["tinyc5-CPL-JLC.csv", "Part positions in JLC format", "1 KB"],
+  ["tinyc5-all.zip", "Everything: KiCad project, fab files, docs, scripts", "782 KB"],
+  ["tinyc5-schematic.pdf", "Schematic", "360 KB"],
+];
+const lists = [[document.getElementById("list-mini"), FILES_MINI], [document.getElementById("list"), FILES]];
+const status = document.getElementById("status");
+let dl = null;
+for (const [list, files] of lists) for (const [file, what, size] of files) {
+  const li = document.createElement("li");
+  li.innerHTML = `<div class="info"><div class="name"></div><div class="what"></div></div><button type="button" disabled>Save · ${size}</button>`;
+  li.querySelector(".name").textContent = file;
+  li.querySelector(".what").textContent = what;
+  const btn = li.querySelector("button");
+  btn.id = "save-" + file.replace(/\W/g, "-");
+  btn.addEventListener("click", async () => {
+    status.className = "status"; status.textContent = "Preparing " + file + "…";
+    try {
+      const isZip = file.endsWith(".zip");
+      const res = await fetch(isZip ? file + ".b64.txt" : file);
+      if (!res.ok) throw { code: "fetch", message: "HTTP " + res.status };
+      let blob;
+      if (isZip) {
+        const bin = atob((await res.text()).trim());
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        blob = new Blob([bytes]);
+      } else {
+        blob = await res.blob();
+      }
+      await dl.save({ filename: file, data: blob });
+      status.textContent = "Saved " + file + ".";
+    } catch (e) {
+      status.className = "status err";
+      status.textContent = e && e.code === "declined" ? "Save cancelled." :
+        "Couldn't save " + file + (e && e.message ? " (" + e.message + ")" : "") + ".";
+    }
+  });
+  list.appendChild(li);
+}
+(async () => {
+  dl = window.claude ? await window.claude.use("downloads") : null;
+  if (dl) document.querySelectorAll("ul button").forEach(b => b.disabled = false);
+  else status.textContent = "Saving isn't available in this view. Open this page in claude.ai to download.";
+})();
+</script>
+
+</body></html>

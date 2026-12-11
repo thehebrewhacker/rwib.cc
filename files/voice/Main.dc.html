@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Voice Math Gadget overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B8441A}a:hover{color:#8A2E1A}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1500px; box-sizing: border-box; padding: 56px 64px; background: #F2F4F6; color: #16202A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 34px">
+
+<header style="display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #B8441A; font-weight: 600">VOICE MATH GADGET · FULLY OFFLINE · CONCEPT BOARD</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 60px; line-height: 1.02; letter-spacing: -0.02em; font-weight: 700">Hold. Ask. Read the answer.</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.55; color: #4A5563; max-width: 900px">No Wi-Fi and no computer. Hold the button and say the problem word by word, and each word pops up on the 0.96″ OLED as the gadget hears it. Let go, and the ESP32-S3 solves it right on the gadget. The three body designs are on the next row.</p>
+</header>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600">How it works</h2>
+<div style="display: flex; align-items: center; gap: 10px">
+<div style="flex: 1; align-self: stretch; background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8441A; font-weight: 600">01</span>
+<strong style="font-size: 17px">Hold the button</strong>
+<span style="font-size: 14px; line-height: 1.5; color: #4A5563">The gadget wakes up and starts listening.</span>
+</div>
+<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 8h19M13 2l6 6-6 6" fill="none" stroke="#6B7682" stroke-width="2"></path></svg>
+<div style="flex: 1.2; align-self: stretch; background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8441A; font-weight: 600">02</span>
+<strong style="font-size: 17px">Say it word by word</strong>
+<span style="font-size: 14px; line-height: 1.5; color: #4A5563">“ex … squared … plus … three … ex …”, with a short pause after each word.</span>
+</div>
+<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 8h19M13 2l6 6-6 6" fill="none" stroke="#6B7682" stroke-width="2"></path></svg>
+<div style="flex: 1.2; align-self: stretch; background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8441A; font-weight: 600">03</span>
+<strong style="font-size: 17px">Watch it build</strong>
+<span style="font-size: 14px; line-height: 1.5; color: #4A5563">Each word it recognizes shows up on screen. If one comes out wrong, say “back” to undo it.</span>
+</div>
+<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 8h19M13 2l6 6-6 6" fill="none" stroke="#6B7682" stroke-width="2"></path></svg>
+<div style="flex: 1; align-self: stretch; background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8441A; font-weight: 600">04</span>
+<strong style="font-size: 17px">Let go</strong>
+<span style="font-size: 14px; line-height: 1.5; color: #4A5563">The S3 reads the problem and solves it on the spot.</span>
+</div>
+<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><path d="M0 8h19M13 2l6 6-6 6" fill="none" stroke="#6B7682" stroke-width="2"></path></svg>
+<div style="flex: 1; align-self: stretch; background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #B8441A; font-weight: 600">05</span>
+<strong style="font-size: 17px">Answer on screen</strong>
+<span style="font-size: 14px; line-height: 1.5; color: #4A5563">An exact answer, the steps, or a 128 × 64 graph.</span>
+</div>
+</div>
+<div style="background: #16202A; color: #FFFFFF; border-radius: 14px; padding: 20px 24px; display: flex; gap: 20px; align-items: flex-start">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB48C; font-weight: 600; padding-top: 3px; white-space: nowrap">HONEST LIMITS</span>
+<p style="margin: 0; font-size: 16px; line-height: 1.55">This isn't ChatGPT in your pocket. The S3 recognizes a <strong>fixed list of words you choose</strong>. Espressif's ESP-SR runs completely offline, and you add words by typing them, so there's no training. It can't follow a full sentence like “what's the area of a circle with radius 3”. The math itself is real, though: the parser and solver run right on the chip.</p>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">The word list (~36 words)</h2>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+<div style="display: flex; gap: 10px; align-items: baseline"><span style="width: 88px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #4A5563; font-weight: 600">NUMBERS</span><span style="line-height: 1.7; color: #2C3744">zero · one · two · three · four · five · six · seven · eight · nine · point · negative</span></div>
+<div style="display: flex; gap: 10px; align-items: baseline"><span style="width: 88px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #4A5563; font-weight: 600">OPERATORS</span><span style="line-height: 1.7; color: #2C3744">plus · minus · times · divided by · squared · cubed · power · root · open · close</span></div>
+<div style="display: flex; gap: 10px; align-items: baseline"><span style="width: 88px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #4A5563; font-weight: 600">LETTERS</span><span style="line-height: 1.7; color: #2C3744">ex (x) · why (y) · pie (π)</span></div>
+<div style="display: flex; gap: 10px; align-items: baseline"><span style="width: 88px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #4A5563; font-weight: 600">FUNCTIONS</span><span style="line-height: 1.7; color: #2C3744">sine · cosine · tangent · log</span></div>
+<div style="display: flex; gap: 10px; align-items: baseline"><span style="width: 88px; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: #B8441A; font-weight: 600">COMMANDS</span><span style="line-height: 1.7; color: #2C3744">equals · solve · graph · derivative · integral · back · clear</span></div>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4A5563; border-top: 1px solid #E3E7EB; padding-top: 10px">Words that sound alike (“ex” and “six”) will trip it up. Test the list on a breadboard first, and rename anything it confuses, for example “variable” for x.</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">What it can solve on-chip</h2>
+<ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.7; color: #2C3744">
+<li>Arithmetic, decimals, powers, roots</li>
+<li>Linear and quadratic equations, with exact answers</li>
+<li>Cubics and anything else, solved numerically</li>
+<li>Derivatives and integrals of polynomials</li>
+<li>Graphs of y = f(x) on the 128 × 64 screen, with the roots marked</li>
+<li>sin, cos, tan, and log values</li>
+</ul>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4A5563; border-top: 1px solid #E3E7EB; padding-top: 10px">Word problems and anything that needs real reasoning are out of reach for this approach.</p>
+</div>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 26px; font-weight: 600">Which board, now that it's offline?</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+
+<div style="background: #FFFFFF; border: 2px solid #0F6B5C; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; background: #0F6B5C; color: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; padding: 5px 9px; border-radius: 6px">BEST PICK</span>
+<strong style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; line-height: 1.2">ESP32-S3 Super Mini</strong>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #4A5563">≈ 22.5 × 18 mm</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #2C3744">It's the only one of your boards that runs ESP-SR, Espressif's ready-made offline speech recognizer. It also has AI instructions that speed up the neural net.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4A5563; border-top: 1px solid #E3E7EB; padding-top: 10px">ESP-SR needs PSRAM, so check that the chip marking ends in R2 (2 MB). There's no battery charger on the board, so add a TP4056.</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; background: #2F5D8A; color: #FFFFFF; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; padding: 5px 9px; border-radius: 6px">PLAN B · SMALLER</span>
+<strong style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; line-height: 1.2">Seeed XIAO ESP32-C5</strong>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #4A5563">21 × 17.8 mm</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #2C3744">Its built-in charger and 8 MB PSRAM would make the smallest gadget. But ESP-SR doesn't support it, so you'd have to train your own word model (with Edge Impulse) by recording each word many times.</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; background: #FBF1DC; color: #6B4A0A; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; padding: 5px 9px; border-radius: 6px">POSSIBLE, MORE WORK</span>
+<strong style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; line-height: 1.2">Waveshare RP2350</strong>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #4A5563">size varies by board</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #2C3744">Now that Wi-Fi doesn't matter, it's back in the running. It's the same deal as the C5, though: there's no ready-made recognizer, so you'd train your own model, and most of these boards don't have a charger.</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; background: #FBE6E0; color: #8A2E1A; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; padding: 5px 9px; border-radius: 6px">SKIP</span>
+<strong style="font-family: 'Space Grotesk', sans-serif; font-size: 21px; line-height: 1.2">Seeed XIAO ESP32-C3</strong>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #4A5563">21 × 17.5 mm</span>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #2C3744">There's no PSRAM, and it's the slowest of the four. Speech recognition plus a math solver won't fit comfortably.</p>
+</div>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">Swap the microphone</h2>
+<span style="background: #FBE6E0; color: #8A2E1A; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; padding: 5px 9px; border-radius: 6px">NEEDED</span>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #2C3744">Your module (S / VCC / GND, with a blue box that has a screw in it) is almost certainly a <strong>sound detector</strong>. The blue part is a trimmer that sets a loudness threshold, and S flips HIGH on a loud sound, like a clap. It can't capture words.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #2C3744"><strong>Get an INMP441 I²S MEMS mic.</strong> It's about 14 mm across, costs a few dollars, and sends clean digital audio. ESP-SR has examples built around this kind of mic.</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4A5563; border-top: 1px solid #E3E7EB; padding-top: 10px">Quick test: print the S pin's reading while you talk. If it only jumps between two values, it's a detector.</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 24px; font-weight: 600">Power: 1100 mAh + charger board</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #2C3744">Wire it like this: battery → TP4056 USB-C charger (the version with protection, about 26 × 17 mm) → small slide switch → the S3's 5V pin. The S3's regulator takes the battery voltage down to 3.3 V.</p>
+<ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #2C3744; display: flex; flex-direction: column; gap: 4px">
+<li>Super Minis keep a power LED lit, so use a real switch. You can make the button the “on” control instead, but only if you remove that LED and use deep sleep.</li>
+<li>You'll end up with two USB-C ports: the charger's for charging, and the S3's for uploading code.</li>
+<li>For a battery gauge, wire two 100 kΩ resistors from the battery to an ADC pin.</li>
+</ul>
+</div>
+</div>
+
+<div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 15px; color: #2C3744">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #4A5563; font-weight: 600">BODY CONCEPTS ↓</span>
+<span style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 999px; padding: 6px 14px"><strong>A · Stick</strong>: 38 × 86 × 16 mm, recommended</span>
+<span style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 999px; padding: 6px 14px"><strong>B · Pager</strong>: 80 × 42 × 17 mm, uses your encoder</span>
+<span style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 999px; padding: 6px 14px"><strong>C · Card</strong>: 72 × 78 × 12 mm, thinnest</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

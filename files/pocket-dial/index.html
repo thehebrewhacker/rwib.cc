@@ -1,0 +1,1662 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pocket Dial Build</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Silkscreen&display=swap">
+<style>
+/* Layout: a maker's workbench. A 3D model on a cutting mat beside a live OLED you can drive, then reference sections in one column. */
+:root{
+  --bg:#E6E9EB; --panel:#F6F7F8; --panel-2:#EEF1F3; --ink:#131A22; --muted:#55606B; --line:#C8CFD5;
+  --accent:#F0A800; --accent-ink:#8A5A00; --on-accent:#1A1300;
+  --mat:#1D5444; --mat-line:rgba(255,255,255,.09); --mat-line2:rgba(255,255,255,.2); --mat-ink:#EAF4EF; --mat-muted:rgba(234,244,239,.7);
+  --pcb:#163C88; --pcb-ink:#E3ECFF; --glass:#05070A; --pin:#D4AA4E;
+  --code-bg:#121820; --code-fg:#D9E1E9; --code-dim:#7E8C99;
+  --w-gnd:#2B3038; --w-3v3:#D33A2C; --w-sda:#2B6CD0; --w-scl:#D99A00; --w-a:#2C9A55; --w-b:#8A58D4; --w-sw:#E0661A; --w-buz:#6F7B86; --w-bat:#D33A2C;
+  --good:#2C8A4E; --warn:#B26B00;
+  --font-display:'Chakra Petch','Segoe UI',system-ui,sans-serif;
+  --font-body:'Atkinson Hyperlegible',system-ui,-apple-system,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1216; --panel:#171B20; --panel-2:#1C2127; --ink:#E3E8ED; --muted:#98A3AE; --line:#2B323A;
+    --accent:#FFC233; --accent-ink:#FFC233; --on-accent:#1A1300;
+    --mat:#143D33; --code-bg:#0A0D11; --w-gnd:#A3ACB6; --good:#56C07E; --warn:#F0B040;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1216; --panel:#171B20; --panel-2:#1C2127; --ink:#E3E8ED; --muted:#98A3AE; --line:#2B323A;
+  --accent:#FFC233; --accent-ink:#FFC233; --on-accent:#1A1300;
+  --mat:#143D33; --code-bg:#0A0D11; --w-gnd:#A3ACB6; --good:#56C07E; --warn:#F0B040;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent-ink)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);text-wrap:balance;margin:0}
+.eyebrow{font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--font-mono)}
+
+/* header */
+header.top{padding-block:28px 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{font-weight:700;font-size:clamp(44px,8vw,84px);line-height:.9;letter-spacing:-.015em;text-transform:uppercase}
+h1 .dial{display:inline-block;width:.62em;height:.62em;border-radius:50%;vertical-align:.04em;margin-left:.08em;
+  background:repeating-conic-gradient(var(--ink) 0 6deg,transparent 6deg 12deg);position:relative}
+h1 .dial::after{content:"";position:absolute;inset:16%;border-radius:50%;background:var(--accent)}
+.lede{max-width:60ch;color:var(--muted);margin:12px 0 0;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.chip{font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--panel);white-space:nowrap}
+nav.jump{display:flex;flex-wrap:wrap;gap:4px 18px;padding-block:14px 18px;border-bottom:1px solid var(--line);margin-bottom:22px}
+nav.jump a{font-family:var(--font-mono);font-size:13px;text-decoration:none;color:var(--muted)}
+nav.jump a:hover{color:var(--ink)}
+@media (max-width:720px){header.top{grid-template-columns:1fr}.chips{justify-content:flex-start}}
+
+section{padding-block:30px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:16px}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:700;text-transform:uppercase;letter-spacing:.01em}
+
+/* bench */
+.bench{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,1fr);gap:18px;align-items:start}
+@media (max-width:920px){.bench{grid-template-columns:minmax(0,1fr)}}
+.viewer{position:relative;border-radius:14px;overflow:hidden;height:clamp(340px,56vh,540px);
+  background-color:var(--mat);
+  background-image:linear-gradient(var(--mat-line2) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line2) 1px,transparent 1px),
+    linear-gradient(var(--mat-line) 1px,transparent 1px),linear-gradient(90deg,var(--mat-line) 1px,transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-position:-1px -1px}
+.viewer canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.viewer canvas:active{cursor:grabbing}
+.ov{position:absolute;color:var(--mat-ink);font-family:var(--font-mono);font-size:12px;pointer-events:none}
+.ov-tl{top:12px;left:14px}
+.ov-tl b{display:block;font-family:var(--font-display);font-size:22px;letter-spacing:.02em;text-transform:uppercase}
+.ov-tl span{color:var(--mat-muted)}
+.ov-bl{bottom:12px;left:14px;right:120px;min-height:1.2em}
+.ov-bl .tip{display:inline-block;background:rgba(5,15,12,.55);padding:4px 8px;border-radius:6px}
+.ov-br{bottom:12px;right:14px;color:var(--mat-muted)}
+.ov-tr{top:10px;right:10px;pointer-events:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.vbtns{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.vbtn{border:1px solid rgba(255,255,255,.22);background:rgba(5,15,12,.45);color:var(--mat-ink);font-family:var(--font-mono);font-size:11px;padding:4px 8px;border-radius:6px;cursor:pointer}
+.vbtn:hover{background:rgba(5,15,12,.7)}
+.ruler{position:absolute;left:14px;top:62px;width:calc(100% - 28px);height:10px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--mat-line2) 0 1px,transparent 1px 10px);opacity:.0}
+
+.controls{display:grid;gap:12px;margin-top:12px}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.lbl{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel);gap:2px}
+.seg button{border:0;background:transparent;font-weight:700;font-size:13.5px;padding:7px 12px;border-radius:7px;cursor:pointer;color:var(--ink)}
+.seg button:hover{background:var(--panel-2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.ctl{display:inline-flex;align-items:center;gap:8px}
+input[type=range]{accent-color:var(--accent);width:140px}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+.sw-list{display:inline-flex;gap:6px}
+.swatch{width:24px;height:24px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* simulator */
+.sim{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
+.sim h3{font-size:18px;text-transform:uppercase;letter-spacing:.03em}
+.sim-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.module{background:var(--pcb);border-radius:6px;padding:8px 10px 14px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+.pins{display:flex;justify-content:center;gap:16px;margin-bottom:7px}
+.pins span{font-family:var(--font-mono);font-size:9.5px;color:var(--pcb-ink);display:flex;flex-direction:column;align-items:center;gap:2px;letter-spacing:.05em}
+.pins span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pin);box-shadow:inset 0 0 0 2px #8a6a20}
+.glass{background:var(--glass);border-radius:3px;padding:7px 6px;position:relative}
+#oled{display:block;width:100%;aspect-ratio:2/1;max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges;cursor:ns-resize}
+.sleepnote[hidden]{display:none}
+.sleepnote{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:#56606a;pointer-events:none}
+.knob-row{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.knob{width:124px;height:124px;border-radius:50%;position:relative;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  background:#2A2F35;box-shadow:0 10px 20px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.06)}
+.knob-rot{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#23272C 0 4deg,#3B4048 4deg 8deg)}
+.knob-cap{position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#5A616B,#2B3036 62%,#1E2226)}
+.knob-dot{position:absolute;top:20px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--accent)}
+.knob.pressed .knob-cap{inset:15px}
+.kbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.kbtn{border:1px solid var(--line);background:var(--panel-2);border-radius:8px;padding:8px 6px;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink)}
+.kbtn:hover{border-color:var(--muted)}
+.kbtn small{display:block;font-weight:400;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.sim-foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-size:13px}
+select{font:inherit;font-size:13px;padding:5px 8px;border-radius:7px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink)}
+.status{font-family:var(--font-mono);font-size:12px;color:var(--muted);min-height:1.4em}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+/* designs */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 12px 14px;text-align:left;cursor:pointer;display:grid;gap:8px;align-content:start}
+.card:hover{border-color:var(--muted)}
+.card[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.card svg{width:100%;height:110px;display:block}
+.card .nm{font-family:var(--font-display);font-weight:700;font-size:19px;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card .dims{font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+.card .one{font-size:14px;color:var(--muted);line-height:1.4}
+.tag{font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:var(--on-accent);padding:2px 6px;border-radius:4px;white-space:nowrap;font-weight:600}
+.c-body{fill:var(--panel-2);stroke:var(--ink);stroke-width:1}
+.c-win{fill:var(--glass);stroke:var(--ink);stroke-width:.6}
+.c-time{fill:#7FD3FF;font-family:var(--font-mono);font-size:6px}
+.c-knob{fill:var(--ink)}
+.c-knob2{fill:none;stroke:var(--panel-2);stroke-width:.6}
+.c-ring{fill:none;stroke:var(--ink);stroke-width:1.4}
+.c-dim{fill:var(--muted);font-family:var(--font-mono);font-size:5.5px}
+.c-stand{stroke:var(--ink);stroke-width:1.6;fill:none;stroke-linecap:round}
+.detail{margin-top:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:18px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:18px 26px}
+@media (max-width:860px){.detail{grid-template-columns:minmax(0,1fr)}}
+.detail h3{font-size:24px;text-transform:uppercase}
+.detail p{margin:6px 0 0}
+.detail ul{margin:6px 0 0;padding-left:18px}
+.detail li{margin:3px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin-top:10px}
+.kv dt{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.kv dd{margin:0}
+.plus{color:var(--good);font-weight:700}
+.minus{color:var(--warn);font-weight:700}
+
+/* wiring */
+.wire-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:980px){.wire-grid{grid-template-columns:minmax(0,1fr)}}
+.svg-wrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow-x:auto;padding:8px}
+.svg-wrap svg{display:block;min-width:640px;width:100%;height:auto}
+.part{fill:var(--panel-2);stroke:var(--ink);stroke-width:1.2}
+.part.opt{stroke-dasharray:5 4}
+.ptxt{fill:var(--ink);font-family:var(--font-body);font-size:13px;font-weight:700}
+.psub{fill:var(--muted);font-family:var(--font-mono);font-size:10.5px}
+.pin-l{fill:var(--ink);font-family:var(--font-mono);font-size:10.5px}
+.pad{fill:var(--pin)}
+.scr{fill:var(--glass)}
+.scr-t{fill:#7FD3FF;font-family:var(--font-mono);font-size:14px}
+.wire{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:opacity .15s}
+.dot{stroke:none}
+.n-gnd{stroke:var(--w-gnd)} .n-v3{stroke:var(--w-3v3)} .n-sda{stroke:var(--w-sda)} .n-scl{stroke:var(--w-scl)}
+.n-a{stroke:var(--w-a)} .n-b{stroke:var(--w-b)} .n-sw{stroke:var(--w-sw)} .n-buz{stroke:var(--w-buz)} .n-bat{stroke:var(--w-bat)}
+.f-gnd{fill:var(--w-gnd)} .f-v3{fill:var(--w-3v3)} .f-sda{fill:var(--w-sda)} .f-scl{fill:var(--w-scl)}
+.v3t{fill:var(--w-3v3);font-family:var(--font-mono);font-size:11px;font-weight:600}
+svg.focus [data-net]{opacity:.12}
+svg.focus [data-net].on{opacity:1}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:400}
+tr:last-child td{border-bottom:0}
+td.m{font-family:var(--font-mono);font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr[data-net]{cursor:default}
+tbody tr[data-net]:hover{background:var(--panel-2)}
+.wdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.notes{display:grid;gap:10px;margin-top:14px}
+.note{border-left:3px solid var(--accent);padding:2px 0 2px 12px;font-size:14.5px}
+.note b{font-weight:700}
+
+/* boards */
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.board{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px;display:grid;gap:8px;align-content:start}
+.board.rec{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.board h3{font-size:20px;text-transform:uppercase;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.board ul{margin:0;padding-left:18px;font-size:14.5px}
+.board li{margin:3px 0}
+.verdict{font-family:var(--font-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* build steps */
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+ol.steps li::before{content:counter(s);font-family:var(--font-display);font-weight:700;font-size:26px;line-height:1;color:var(--accent-ink)}
+ol.steps h3{font-size:17px;text-transform:uppercase;letter-spacing:.02em}
+ol.steps p{margin:4px 0 0;font-size:14.5px;max-width:75ch}
+.time{font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-left:8px;font-weight:400;text-transform:none;letter-spacing:0}
+
+/* firmware */
+.fw-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:900px){.fw-grid{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.box h3{font-size:17px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:6px}
+.box p{margin:6px 0;font-size:14.5px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:8px}
+.app{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;background:var(--panel-2)}
+.app b{display:block;font-family:var(--font-mono);font-size:12px;letter-spacing:.04em}
+.code{margin-top:18px;background:var(--code-bg);border-radius:12px;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);color:var(--code-dim);font-family:var(--font-mono);font-size:12px;flex-wrap:wrap}
+.copy{border:1px solid rgba(255,255,255,.2);background:transparent;color:var(--code-fg);border-radius:6px;padding:4px 10px;font-family:var(--font-mono);font-size:12px;cursor:pointer}
+pre{margin:0;padding:14px;overflow:auto;max-height:520px;color:var(--code-fg);font-family:var(--font-mono);font-size:12.5px;line-height:1.55;tab-size:2}
+.foot{color:var(--muted);font-size:13px;padding-block:20px 40px;border-top:1px solid var(--line);margin-top:20px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Build plan · XIAO ESP32-C5 · protoboard + 3D print</div>
+      <h1>Pocket Dial<span class="dial" aria-hidden="true"></span></h1>
+      <p class="lede">A pocket clock you run with one knob. Clock faces, timer, stopwatch and games on a 0.96″ OLED, no extra clock chip, about three weeks per charge, and the Wi-Fi radio stays off unless you pick “Wi-Fi Sync”.</p>
+    </div>
+    <div class="chips" aria-label="Main parts">
+      <span class="chip">XIAO ESP32-C5</span><span class="chip">0.96″ OLED</span><span class="chip">EC11 knob</span><span class="chip">1100 mAh LiPo</span><span class="chip">USB-C charging</span>
+    </div>
+  </header>
+  <nav class="jump" aria-label="Sections">
+    <a href="#bench">Workbench</a><a href="#designs">Case designs</a><a href="#wiring">Wiring</a><a href="#boards">Which board</a><a href="#build">Build order</a><a href="#firmware">Firmware</a><a href="#parts">Parts</a>
+  </nav>
+
+  <!-- WORKBENCH -->
+  <section id="bench" style="padding-top:0">
+    <div class="bench">
+      <div>
+        <div class="viewer" id="viewer">
+          <div class="ov ov-tl"><b id="ovName">Brick</b><span id="ovDims">62 × 40 × 24 mm</span></div>
+          <div class="ov ov-tr">
+            <div class="vbtns">
+              <button class="vbtn" data-view="angle">3/4</button><button class="vbtn" data-view="front">Front</button><button class="vbtn" data-view="side">Side</button><button class="vbtn" data-view="top">Top</button><button class="vbtn" data-view="back">Back</button>
+            </div>
+            <div class="vbtns"><button class="vbtn" data-zoom="-1" aria-label="Zoom out">−</button><button class="vbtn" data-zoom="1" aria-label="Zoom in">+</button></div>
+          </div>
+          <div class="ov ov-bl"><span class="tip" id="partTip">Hover or tap a part to name it</span></div>
+          <div class="ov ov-br">drag to rotate</div>
+        </div>
+        <div class="controls">
+          <div class="row">
+            <span class="lbl">Design</span>
+            <div class="seg" id="designSeg" role="group" aria-label="Design"></div>
+          </div>
+          <div class="row">
+            <span class="ctl"><span class="lbl">Case</span>
+              <span class="seg" id="modeSeg" role="group" aria-label="Case mode">
+                <button data-mode="case" aria-pressed="true">With case</button><button data-mode="clear" aria-pressed="false">See-through</button><button data-mode="none" aria-pressed="false">No case</button>
+              </span>
+            </span>
+            <label class="ctl"><span class="lbl">Explode</span><input type="range" id="explode" min="0" max="100" value="0"></label>
+            <label class="ctl"><input type="checkbox" id="wires" checked><span style="font-size:14px;font-weight:700">Wires</span></label>
+            <span class="ctl"><span class="lbl">Filament</span><span class="sw-list" id="swatches"></span></span>
+          </div>
+          <div class="legend" aria-label="Wire colors">
+            <span><i style="background:var(--w-3v3)"></i>3V3 / BAT+</span><span><i style="background:var(--w-gnd)"></i>GND</span><span><i style="background:var(--w-sda)"></i>SDA</span><span><i style="background:var(--w-scl)"></i>SCL</span><span><i style="background:var(--w-a)"></i>Knob A</span><span><i style="background:var(--w-b)"></i>Knob B</span><span><i style="background:var(--w-sw)"></i>Knob click</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim" id="sim">
+        <div class="sim-top"><h3>Try the screen</h3><span class="eyebrow">128 × 64 · live</span></div>
+        <div class="module" aria-label="OLED module">
+          <div class="pins"><span>GND</span><span>VCC</span><span>SCL</span><span>SDA</span></div>
+          <div class="glass"><canvas id="oled" width="128" height="64" aria-label="Simulated OLED screen"></canvas><div class="sleepnote" id="sleepNote" hidden>asleep · turn or press to wake</div></div>
+        </div>
+        <div class="knob-row">
+          <div class="knob" id="knob" tabindex="0" role="button" aria-label="Rotary knob. Drag around to turn, tap to press, hold to go back. Arrow keys turn, Enter presses, Escape goes back.">
+            <div class="knob-rot" id="knobRot"><div class="knob-cap"></div><div class="knob-dot"></div></div>
+          </div>
+          <div class="kbtns">
+            <button class="kbtn" id="bL">◀ Turn<small>← key</small></button>
+            <button class="kbtn" id="bR">Turn ▶<small>→ key</small></button>
+            <button class="kbtn" id="bP">Press<small>Enter</small></button>
+            <button class="kbtn" id="bH">Hold = back<small>Esc</small></button>
+          </div>
+        </div>
+        <p class="hint">Drag around the knob to turn it. Tap it to click, hold it to go back. Scrolling over the screen turns it too.</p>
+        <div class="sim-foot">
+          <label class="ctl"><span class="lbl" style="margin:0">Your OLED</span>
+            <select id="oledColor"><option value="dual">Yellow + blue</option><option value="white">White</option><option value="blue">Blue</option></select></label>
+          <label class="ctl"><input type="checkbox" id="sound"><span>Buzzer sound</span></label>
+        </div>
+        <div class="status" id="simStatus">awake</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESIGNS -->
+  <section id="designs">
+    <div class="sec-head"><h2>Case designs</h2><span class="eyebrow">Tap one to load it on the workbench</span></div>
+    <div class="cards" id="cards"></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <!-- WIRING -->
+  <section id="wiring">
+    <div class="sec-head"><h2>Wiring</h2><span class="eyebrow">Hover a row to trace its wire</span></div>
+    <div class="wire-grid">
+      <div class="svg-wrap">
+        <svg id="schem" viewBox="0 0 760 450" role="img" aria-label="Wiring diagram: the OLED uses the I2C pins D4 and D5, the encoder uses D0, D1 and D10, the buzzer uses D7, and the battery solders to the BAT pads.">
+          <!-- OLED -->
+          <rect class="part" x="40" y="50" width="150" height="120" rx="6"/>
+          <text class="ptxt" x="52" y="70">0.96″ OLED</text>
+          <rect class="scr" x="52" y="80" width="96" height="48" rx="2"/>
+          <text class="scr-t" x="100" y="109" text-anchor="middle">12:34</text>
+          <text class="psub" x="52" y="150">SSD1306 · 0x3C</text>
+          <text class="pin-l" x="182" y="84" text-anchor="end">GND</text><text class="pin-l" x="182" y="104" text-anchor="end">VCC</text><text class="pin-l" x="182" y="124" text-anchor="end">SCL</text><text class="pin-l" x="182" y="144" text-anchor="end">SDA</text>
+          <!-- XIAO -->
+          <rect class="part" x="380" y="112" width="40" height="15" rx="3"/>
+          <text class="psub" x="400" y="106" text-anchor="middle">USB-C</text>
+          <rect class="part" x="320" y="125" width="160" height="205" rx="8"/>
+          <text class="ptxt" x="400" y="222" text-anchor="middle">XIAO</text>
+          <text class="ptxt" x="400" y="238" text-anchor="middle">ESP32-C5</text>
+          <text class="psub" x="400" y="256" text-anchor="middle">charger built in</text>
+          <g id="xpads"></g>
+          <rect class="pad" x="369" y="333" width="12" height="7"/><rect class="pad" x="419" y="333" width="12" height="7"/>
+          <text class="psub" x="366" y="350" text-anchor="end">BAT+</text><text class="psub" x="434" y="350">BAT−</text>
+          <text class="psub" x="400" y="320" text-anchor="middle">pads on back ↓</text>
+          <!-- Encoder -->
+          <text class="ptxt" x="590" y="122">Encoder (EC11)</text>
+          <rect class="part" x="590" y="130" width="130" height="105" rx="6"/>
+          <circle cx="655" cy="182" r="24" fill="var(--ink)"/><circle cx="655" cy="182" r="9" fill="var(--panel-2)"/>
+          <text class="pin-l" x="598" y="154">A</text><text class="pin-l" x="598" y="184">SW</text><text class="pin-l" x="598" y="214">B</text>
+          <text class="pin-l" x="712" y="164" text-anchor="end">C</text><text class="pin-l" x="712" y="204" text-anchor="end">SW</text>
+          <!-- Buzzer -->
+          <rect class="part opt" x="590" y="345" width="110" height="50" rx="6"/>
+          <text class="ptxt" x="602" y="367">Piezo</text><text class="psub" x="602" y="383">optional</text>
+          <!-- Battery -->
+          <rect class="part" x="340" y="400" width="120" height="36" rx="5"/>
+          <text class="ptxt" x="400" y="423" text-anchor="middle">LiPo 1100 mAh</text>
+
+          <!-- nets -->
+          <g data-net="gnd" class="wire n-gnd">
+            <path d="M190 80H205M205 73V87M209 76V84M213 78.5V81.5"/>
+            <path d="M480 176H495M495 169V183M499 172V180M503 174.5V177.5"/>
+            <path d="M720 160H735M735 153V167M739 156V164M743 158.5V161.5"/>
+            <path d="M720 200H735M735 193V207M739 196V204M743 198.5V201.5"/>
+            <path d="M700 370H715M715 363V377M719 366V374M723 368.5V371.5"/>
+          </g>
+          <g data-net="v3">
+            <path class="wire n-v3" d="M190 100H205"/><text class="v3t" x="208" y="104">3V3</text>
+            <path class="wire n-v3" d="M480 202H495"/><text class="v3t" x="498" y="206">3V3</text>
+          </g>
+          <g data-net="sda">
+            <path class="wire n-sda" d="M190 140H245A5 5 0 0 1 255 140H265V254H320"/>
+          </g>
+          <g data-net="scl">
+            <path class="wire n-scl" d="M190 120H250V280H320"/>
+          </g>
+          <path data-net="sw" class="wire n-sw" d="M320 150H308V82H545V180H590"/>
+          <path data-net="a" class="wire n-a" d="M320 176H300V70H560V150H590"/>
+          <path data-net="b" class="wire n-b" d="M480 228H575V210H590"/>
+          <path data-net="buz" class="wire n-buz" d="M480 306H520V370H590"/>
+          <g data-net="bat">
+            <path class="wire n-bat" d="M375 340V400"/>
+            <path class="wire n-gnd" d="M425 340V400"/>
+            <text class="psub" x="368" y="396" text-anchor="end">+</text><text class="psub" x="432" y="396">−</text>
+          </g>
+        </svg>
+      </div>
+      <div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Part pin</th><th>XIAO pin</th><th>Chip GPIO</th></tr></thead>
+            <tbody id="pinTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="note"><b>Why D0 and D1 for the knob:</b> they are the C5's low-power pins (LP_GPIO0/1), the ones that can wake the chip from deep sleep. A click on the knob wakes the clock.</div>
+      <div class="note"><b>Check your OLED pin order.</b> Some 0.96″ boards are GND-VCC-SCL-SDA and others are VCC-GND-SCL-SDA. Read the labels on yours before soldering; swapping them can kill the screen.</div>
+      <div class="note"><b>No RTC module.</b> The ESP32's own clock keeps counting through deep sleep, so the separate RTC board and its coin cell are gone. It only forgets the time if the battery runs completely flat; one Wi-Fi Sync fixes that.</div>
+      <div class="note"><b>Bare EC11 vs. KY-040 board:</b> a bare EC11 runs on the chip's internal pull-ups; add one 10k resistor from SW to 3V3 so wake-from-sleep is reliable. A KY-040 board has its own resistors: wire its + to 3V3.</div>
+      <div class="note"><b>No power switch either.</b> A switch would cut power and wipe the time. “Off” is deep sleep instead: screen dark, radio off, a fraction of a milliamp. The knob click wakes it.</div>
+    </div>
+  </section>
+
+  <!-- BOARDS -->
+  <section id="boards">
+    <div class="sec-head"><h2>Which board</h2><span class="eyebrow">From the ones you have</span></div>
+    <div class="boards">
+      <div class="board rec">
+        <h3>XIAO ESP32-C5 <span class="tag">Use this</span></h3>
+        <div class="verdict">Smallest finished build</div>
+        <ul>
+          <li><span class="plus">+</span> LiPo charger built in. The battery solders straight to the BAT pads and charges over USB-C, so your separate battery board stays in the drawer.</li>
+          <li><span class="plus">+</span> Wi-Fi (2.4 and 5 GHz) for the time-sync mode.</li>
+          <li><span class="plus">+</span> 21 × 17.8 mm, the smallest of your boards.</li>
+          <li><span class="minus">−</span> Wi-Fi needs the antenna that came with it plugged into the U.FL jack. Stick the flat antenna to the inside of the case.</li>
+        </ul>
+      </div>
+      <div class="board">
+        <h3>ESP32-S3 Super Mini <span class="verdict">Backup</span></h3>
+        <div class="verdict">If the C5 goes into your Bruce handheld</div>
+        <ul>
+          <li><span class="plus">+</span> Faster, more RAM. Room for fancier games later.</li>
+          <li><span class="plus">+</span> Wi-Fi and Bluetooth, so the sync mode still works.</li>
+          <li><span class="minus">−</span> No charger. Add your battery board (TP4056 type) and feed its OUT+ to the 5V pin; it runs down to about 3.5 V.</li>
+          <li><span class="minus">−</span> Adds a second board, so the case grows a few mm. Pin numbers change.</li>
+        </ul>
+      </div>
+      <div class="board">
+        <h3>Waveshare RP2350 <span class="verdict">Skip here</span></h3>
+        <div class="verdict">Great chip, wrong job</div>
+        <ul>
+          <li><span class="plus">+</span> Fast and good at games.</li>
+          <li><span class="minus">−</span> No Wi-Fi on the small Waveshare RP2350 boards, so there's no time-sync mode.</li>
+          <li><span class="minus">−</span> Needs the battery board too.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUILD -->
+  <section id="build">
+    <div class="sec-head"><h2>Build order</h2><span class="eyebrow">Get it working on the bench first, then shrink it</span></div>
+    <ol class="steps">
+      <li><div><h3>Breadboard test <span class="time">~20 min</span></h3><p>Jumper the OLED and encoder to the XIAO following the wiring table and flash the starter firmware below. If the screen stays blank, run an I2C scanner: the OLED should show up at 0x3C.</p></div></li>
+      <li><div><h3>Battery to XIAO <span class="time">~10 min</span></h3><p>Solder battery red → BAT+ pad and battery black → BAT− pad, on the back of the XIAO. Check polarity with a meter before the wire touches the pad. Do this before mounting the XIAO, while you can still reach the pads. Kapton tape over the joints.</p></div></li>
+      <li><div><h3>Cut and load the protoboard <span class="time">~30 min</span></h3><p>Cut the deck to the size your design lists. OLED and encoder go on the front side. The EC11's two mounting tabs are wider than protoboard holes: drill those two holes out or bend the tabs flat. The XIAO goes on the back side.</p></div></li>
+      <li><div><h3>Wire the deck <span class="time">~40 min</span></h3><p>Thin wire (30 AWG silicone or wire-wrap) keeps it flat. Run SDA and SCL short and side by side. Ground the encoder's middle pin and one SW pin. Tape over anything that could touch the battery.</p></div></li>
+      <li><div><h3>Flash and sync <span class="time">~5 min</span></h3><p>Upload the firmware with your home Wi-Fi typed in, then hold the knob for a second to sync the time. After that it keeps time on its own, and it re-syncs by itself at 6:30 every morning while you're home.</p></div></li>
+      <li><div><h3>Print the case and close it <span class="time">~2 h print</span></h3><p>PETG or PLA, 0.2 mm layers, 4 walls. Print the front face-down so the screen window is crisp. Close with four M2 screws into heat-set inserts, or snap-fit. Leave a 0.3 mm gap around the battery so it never gets pinched.</p></div></li>
+    </ol>
+  </section>
+
+  <!-- FIRMWARE -->
+  <section id="firmware">
+    <div class="sec-head"><h2>Firmware</h2><span class="eyebrow">Arduino IDE · U8g2</span></div>
+    <div class="fw-grid">
+      <div class="box">
+        <h3>What's on it</h3>
+        <p>The screen above runs the same menu the full firmware will have. Turn to move, click to pick, hold to go back.</p>
+        <div class="apps">
+          <div class="app"><b>CLOCK</b>4 faces: big digits, analog, binary, minimal</div>
+          <div class="app"><b>STOPWATCH</b>click start/stop, turn to reset</div>
+          <div class="app"><b>TIMER</b>turn to set minutes, buzzes when done</div>
+          <div class="app"><b>SNAKE</b>turn left/right to steer</div>
+          <div class="app"><b>BREAKOUT</b>the knob is the paddle</div>
+          <div class="app"><b>WI-FI SYNC</b>radio on for ~5 s, then off</div>
+          <div class="app"><b>SETTINGS</b>brightness, sleep time, 24 h, auto sync</div>
+        </div>
+      </div>
+      <div class="box">
+        <h3>School mode and Wi-Fi mode</h3>
+        <p><b>Default is radio off.</b> The firmware calls <span class="mono">WiFi.mode(WIFI_OFF)</span> at boot, and Bluetooth is never started. The chip's own clock keeps the time, even in deep sleep.</p>
+        <p><b>Wi-Fi Sync</b> turns the radio on, joins your home network, asks an internet time server for New York time (it handles daylight saving), sets the clock, and shuts the radio off again.</p>
+        <p><b>Auto sync</b> wakes it at 6:30 AM, while you're still home, for one quiet sync of up to 10 seconds. Without an RTC chip the clock can drift by seconds or more a day, so this daily sync keeps it right. At school it never turns on.</p>
+        <h3 style="margin-top:14px">Battery life (estimates)</h3>
+        <div class="table-wrap" style="margin-top:6px">
+          <table>
+            <tbody>
+              <tr><td>Screen on, radio off</td><td class="m">~25–35 mA</td></tr>
+              <tr><td>Asleep (screen off, clock running)</td><td class="m">~0.1–0.3 mA</td></tr>
+              <tr><td>~1 h of screen a day</td><td class="m">about 3–4 weeks</td></tr>
+              <tr><td>~3 h of games a day</td><td class="m">about 10 days</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="code">
+      <div class="code-head"><span>pocket_dial_starter.ino · clock, 2 faces, Wi-Fi sync, daily auto sync, deep sleep</span><button class="copy" id="copyBtn">Copy</button></div>
+      <pre id="fwPre"></pre>
+    </div>
+  </section>
+
+  <!-- PARTS -->
+  <section id="parts">
+    <div class="sec-head"><h2>Parts</h2><span class="eyebrow">What you have and what's missing</span></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Part</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Seeed XIAO ESP32-C5 + antenna</td><td class="m">have</td><td>Antenna must be plugged in for Wi-Fi Sync.</td></tr>
+          <tr><td>0.96″ OLED, SSD1306, I2C, 4-pin</td><td class="m">have</td><td>Check VCC/GND order on your board.</td></tr>
+          <tr><td>Rotary encoder with push (EC11 / KY-040)</td><td class="m">have</td><td>20 clicks per turn is ideal.</td></tr>
+          <tr><td>LiPo 1100 mAh, 3.7 V</td><td class="m">have</td><td>Models assume a 603450 pouch (50 × 34 × 6 mm). Measure yours; a 103040 (40 × 30 × 10) changes the depth.</td></tr>
+          <tr><td>Protoboard, wire, solder</td><td class="m">have</td><td>30 AWG silicone wire keeps it thin.</td></tr>
+          <tr><td>Knob for 6 mm D-shaft</td><td class="m">print or buy</td><td>Brick and Pebble use a 15 mm knob, Crown a 9 mm crown, Top Dial a 20 mm wheel.</td></tr>
+          <tr><td>M2 × 6 screws + heat-set inserts</td><td class="m">need</td><td>Four. Or design the case as snap-fit.</td></tr>
+          <tr><td>Passive piezo buzzer, 9–12 mm</td><td class="m">optional</td><td>Timer alarm and game sounds.</td></tr>
+          <tr><td>10k resistor, Kapton tape</td><td class="m">optional</td><td>SW pull-up; insulation against the battery.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="foot">All sizes are planning numbers from typical module dimensions. Measure your battery before you print. The firmware is a starting point written for the C5 and hasn't been run on your exact parts yet.</div>
+</div>
+
+<script type="text/plain" id="fwSrc">// Pocket Dial: starter firmware for Seeed XIAO ESP32-C5 (no RTC module)
+// The chip's own clock keeps time, including through deep sleep.
+// Board: XIAO_ESP32C5 (ESP32 Arduino core 3.3 or newer)
+// Library: U8g2 (olikraus)
+#include <Wire.h>
+#include <WiFi.h>
+#include <U8g2lib.h>
+#include <time.h>
+#include "esp_sleep.h"
+
+// ---- pins (match the wiring table) ----
+#define PIN_SW   D0    // GPIO1  knob click, wakes from sleep
+#define PIN_A    D1    // GPIO0  knob A / CLK
+#define PIN_B    D10   // GPIO10 knob B / DT
+#define PIN_BUZZ D7    // GPIO12 passive piezo (optional)
+
+// ---- Wi-Fi sync: the radio is OFF except during a sync ----
+const char* WIFI_SSID = "your-home-wifi";
+const char* WIFI_PASS = "your-password";
+const char* TZ_INFO   = "EST5EDT,M3.2.0,M11.1.0";   // New York, with daylight saving
+const int   AUTO_SYNC_H = 6, AUTO_SYNC_M = 30;      // daily quiet sync while you're home
+
+const uint32_t SLEEP_AFTER_MS = 30000;              // screen off + deep sleep after 30 s
+
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+
+volatile int encSteps = 0;
+volatile uint32_t lastEdgeUs = 0;
+void IRAM_ATTR onEncA() {
+  uint32_t now = micros();
+  if (now - lastEdgeUs < 2000) return;              // ignore contact bounce
+  lastEdgeUs = now;
+  encSteps += digitalRead(PIN_B) ? 1 : -1;          // turns backwards? swap A and B
+}
+
+int face = 0;
+uint32_t lastInput = 0;
+const char* DAYS[] = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
+
+bool timeIsSet() { return time(nullptr) > 1700000000; }    // later than Nov 2023
+
+bool wifiSync() {
+  WiFi.mode(WIFI_STA);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  for (int i = 0; i < 40 && WiFi.status() != WL_CONNECTED; i++) delay(250);
+  bool ok = false;
+  if (WiFi.status() == WL_CONNECTED) {
+    configTzTime(TZ_INFO, "pool.ntp.org");            // sets the chip's clock directly
+    struct tm t;
+    ok = getLocalTime(&t, 8000);
+  }
+  WiFi.disconnect(true);
+  WiFi.mode(WIFI_OFF);                              // radio fully off again
+  return ok;
+}
+
+uint32_t secondsUntil(int hh, int mm) {
+  time_t now = time(nullptr); struct tm t; localtime_r(&now, &t);
+  int d = (hh * 3600 + mm * 60) - (t.tm_hour * 3600 + t.tm_min * 60 + t.tm_sec);
+  if (d <= 60) d += 86400;
+  return d;
+}
+
+void showMessage(const char* msg) {
+  oled.clearBuffer();
+  oled.setFont(u8g2_font_6x10_tr);
+  oled.drawStr((128 - oled.getStrWidth(msg)) / 2, 36, msg);
+  oled.sendBuffer();
+}
+
+void drawClock() {
+  if (!timeIsSet()) { showMessage("HOLD KNOB: SYNC TIME"); return; }
+  time_t now = time(nullptr); struct tm t; localtime_r(&now, &t);
+  char line[24];
+  int h = t.tm_hour % 12; if (h == 0) h = 12;
+  oled.clearBuffer();
+  oled.setFont(u8g2_font_6x10_tr);
+  snprintf(line, sizeof line, "%s %02d/%02d", DAYS[t.tm_wday], t.tm_mon + 1, t.tm_mday);
+  oled.drawStr(0, 9, line);
+  oled.drawStr(110, 9, t.tm_hour < 12 ? "AM" : "PM");
+  if (face == 0) {
+    oled.setFont(u8g2_font_logisoso32_tn);
+    snprintf(line, sizeof line, "%d:%02d", h, t.tm_min);
+    oled.drawStr((128 - oled.getStrWidth(line)) / 2, 56, line);
+    oled.drawBox(0, 62, t.tm_sec * 128 / 60, 2);              // seconds bar
+  } else {
+    oled.setFont(u8g2_font_logisoso24_tn);
+    snprintf(line, sizeof line, "%d:%02d:%02d", h, t.tm_min, t.tm_sec);
+    oled.drawStr((128 - oled.getStrWidth(line)) / 2, 50, line);
+  }
+  oled.sendBuffer();
+}
+
+void goToSleep() {
+  oled.setPowerSave(1);                                       // screen off (stays off while asleep)
+  // Wake when the knob is clicked (SW pulls the pin LOW).
+  // If this line won't compile on your core version, copy the wake-up
+  // call from Seeed's XIAO ESP32-C5 deep-sleep example.
+  esp_sleep_enable_ext1_wakeup(1ULL << PIN_SW, ESP_EXT1_WAKEUP_ANY_LOW);
+  // Also wake at 6:30 AM for a quiet time sync.
+  if (timeIsSet()) esp_sleep_enable_timer_wakeup((uint64_t)secondsUntil(AUTO_SYNC_H, AUTO_SYNC_M) * 1000000ULL);
+  esp_deep_sleep_start();                                     // wakes into setup()
+}
+
+void setup() {
+  WiFi.mode(WIFI_OFF);                                        // school mode by default
+  setenv("TZ", TZ_INFO, 1); tzset();                          // the clock survives sleep, the time zone doesn't
+
+  // Woken by the 6:30 alarm: sync without touching the screen, then sleep again.
+  if (esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_TIMER) {
+    wifiSync();
+    goToSleep();
+  }
+
+  pinMode(PIN_SW, INPUT_PULLUP);
+  pinMode(PIN_A, INPUT_PULLUP);
+  pinMode(PIN_B, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(PIN_A), onEncA, FALLING);
+  Wire.begin();                                               // SDA = D4, SCL = D5
+  oled.begin();
+  lastInput = millis();
+}
+
+void loop() {
+  // Turn the knob: switch clock face
+  if (encSteps != 0) {
+    noInterrupts(); encSteps = 0; interrupts();
+    face ^= 1;
+    lastInput = millis();
+  }
+
+  // Hold the knob down for 1 s: Wi-Fi time sync
+  static uint32_t downAt = 0;
+  bool down = digitalRead(PIN_SW) == LOW;
+  if (down && downAt == 0) downAt = millis();
+  if (!down && downAt != 0) {
+    uint32_t held = millis() - downAt;
+    downAt = 0;
+    lastInput = millis();
+    if (held > 800) {
+      showMessage("WI-FI SYNC...");
+      showMessage(wifiSync() ? "TIME SYNCED" : "SYNC FAILED");
+      delay(1200);
+      lastInput = millis();
+    }
+  }
+
+  if (millis() - lastInput > SLEEP_AFTER_MS) goToSleep();
+  drawClock();
+  delay(30);
+}
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* =================== DATA =================== */
+const DESIGNS = [
+  { id:'brick', name:'Brick', tag:'Fastest to build', w:62,h:40,d:23,r:5, knobOut:'+9 mm knob',
+    screen:{x:-12,y:0}, knob:{type:'front',x:17,y:0}, deck:{x:0,y:0,w:57,h:35},
+    xiao:{x:15,y:-7.9}, bat:{x:0,y:0,rot:0},
+    one:'Screen left, knob right, like a tiny radio.',
+    why:'The simplest print and the simplest wiring. Everything sits on one protoboard deck, and the knob comes straight out the front, so the encoder solders directly onto the board.',
+    pros:['Easiest to wire: encoder lives on the deck','Big 15 mm knob, easy to grab','Flat back, fits a jeans pocket'],
+    cons:['Knob sticks out 9 mm','The front knob makes it 2 mm thicker than Crown'],
+    print:'Front shell face-down, back shell face-down. No supports.' },
+  { id:'crown', name:'Crown', tag:'Watch style', w:58,h:40,d:21,r:6, knobOut:'+5 mm crown',
+    screen:{x:-8,y:0}, knob:{type:'crown',y:6}, deck:{x:-7.2,y:0,w:40,h:35},
+    xiao:{x:-2,y:-7.9}, bat:{x:0,y:0,rot:0},
+    one:'A watch crown on the right edge. Roll it with your thumb, push to click.',
+    why:'Nothing sticks out of the front, and you can work it one-handed with your thumb. The encoder lies on its side, held by a printed cradle and wired to the deck.',
+    pros:['Clean front, nothing to snag','One-thumb control','Looks like a smartwatch'],
+    cons:['Encoder needs a printed cradle','Pushing the crown sideways takes a firmer grip'],
+    print:'Print the crown cradle as part of the front shell. The 9 mm crown prints upright.' },
+  { id:'top', name:'Top Dial', tag:'Pocket-flat', w:58,h:44,d:21,r:6, knobOut:'+3.5 mm dial',
+    screen:{x:-9,y:-3}, knob:{type:'top',x:15}, deck:{x:-9.7,y:0,w:35,h:39},
+    xiao:{x:-9,y:-9.9}, bat:{x:0,y:0,rot:0},
+    one:'A camera-style dial set into the top edge.',
+    why:'Front and back stay completely flat, so it slides into a pocket. Flick the dial with one finger and press down on it to click, like a camera mode dial.',
+    pros:['Flattest to pocket','Satisfying finger flick','Good for scrolling menus'],
+    cons:['Needs a printed 20 mm dial wheel','The slot can collect pocket lint'],
+    print:'Dial wheel prints flat with knurled edge. Slot clearance 0.4 mm.' },
+  { id:'pebble', name:'Pebble', tag:'Keychain', w:44,h:66,d:23,r:18, knobOut:'+9 mm knob',
+    screen:{x:0,y:13}, knob:{type:'front',x:0,y:-17}, deck:{x:0,y:-1,w:36,h:54},
+    xiao:{x:0,y:-19.5}, bat:{x:0,y:0,rot:Math.PI/2}, keyring:true,
+    one:'Rounded and upright with a keychain loop. Tamagotchi energy.',
+    why:'Held upright, the screen sits on top and the knob below it, which feels like a little game console. The loop clips to a backpack zipper.',
+    pros:['Comfortable to hold for games','Clips onto a bag','Friendliest look'],
+    cons:['Tallest at 66 mm','Round corners leave less room inside'],
+    print:'Print each shell on its flat face; the loop is part of the back shell.' },
+  { id:'slab', name:'Slab', tag:'Desk + pocket', w:88,h:40,d:17,r:6, knobOut:'+9 mm knob',
+    screen:{x:-18,y:0}, knob:{type:'front',x:35,y:-7}, deck:{x:26,y:0,w:32,h:35},
+    xiao:{x:19.5,y:-7.9}, bat:{x:-17,y:0,rot:0}, kickstand:true,
+    one:'Long and thin, with a fold-out kickstand for your desk.',
+    why:'The battery moves beside the electronics instead of behind them, which takes 6 mm off the thickness. Fold out the stand and it is a desk clock.',
+    pros:['Thinnest: 17 mm','Stands up on a desk','Room for a wider screen window'],
+    cons:['Longest at 88 mm','OLED is wired separately, not on the deck'],
+    print:'Kickstand prints in place with a print-in-place hinge, or as a separate part on an M2 pin.' }
+];
+
+const FILAMENTS = [
+  {id:'graphite',hex:'#2F343B',name:'Graphite'},
+  {id:'arctic',hex:'#E8EBEE',name:'Arctic white'},
+  {id:'signal',hex:'#F0A800',name:'Signal yellow'},
+  {id:'teal',hex:'#1E8A86',name:'Teal'},
+  {id:'lilac',hex:'#9C8BD3',name:'Lilac'}
+];
+
+const PINS = [
+  {part:'OLED VCC', pin:'3V3', gpio:'3.3 V out', net:'v3'},
+  {part:'OLED GND', pin:'GND', gpio:'—', net:'gnd'},
+  {part:'OLED SDA', pin:'D4', gpio:'GPIO23', net:'sda'},
+  {part:'OLED SCL', pin:'D5', gpio:'GPIO24', net:'scl'},
+  {part:'Knob A (CLK)', pin:'D1', gpio:'GPIO0 · LP', net:'a'},
+  {part:'Knob B (DT)', pin:'D10', gpio:'GPIO10', net:'b'},
+  {part:'Knob C (middle)', pin:'GND', gpio:'—', net:'gnd'},
+  {part:'Knob SW', pin:'D0', gpio:'GPIO1 · LP', net:'sw'},
+  {part:'Knob SW (other leg)', pin:'GND', gpio:'—', net:'gnd'},
+  {part:'Piezo +', pin:'D7', gpio:'GPIO12', net:'buz'},
+  {part:'Battery red', pin:'BAT+', gpio:'back pad', net:'bat'},
+  {part:'Battery black', pin:'BAT−', gpio:'back pad', net:'bat'}
+];
+const NETCOLOR = {v3:'var(--w-3v3)',gnd:'var(--w-gnd)',sda:'var(--w-sda)',scl:'var(--w-scl)',a:'var(--w-a)',b:'var(--w-b)',sw:'var(--w-sw)',buz:'var(--w-buz)',bat:'var(--w-bat)'};
+
+/* =================== PAGE: cards, table, code =================== */
+const $ = s => document.querySelector(s);
+const state = { design:'brick', mode:'case', explode:0, wires:true, filament:'graphite' };
+let ls = null; try { ls = window.localStorage; } catch(e) {}
+try { const sv = JSON.parse(ls && ls.getItem('pd-state') || 'null'); if (sv) Object.assign(state, sv); } catch(e) {}
+function save(){ try { ls && ls.setItem('pd-state', JSON.stringify({design:state.design, mode:state.mode, filament:state.filament})); } catch(e) {} }
+if (!DESIGNS.find(d => d.id === state.design)) state.design = 'brick';
+
+function designById(id){ return DESIGNS.find(d => d.id === id); }
+
+function cardSVG(c){
+  const pad = 6, gap = 16;
+  const extraR = c.knob.type === 'crown' ? 6 : 0;
+  const top = (c.keyring ? 8 : 0) + (c.knob.type === 'top' ? 5 : 0);
+  const kick = c.kickstand ? 22 : 0;
+  const W = pad + c.w + extraR + gap + c.d + kick + pad;
+  const H = pad + top + c.h + pad;
+  const cx = pad + c.w/2, cy = pad + top + c.h/2;
+  let s = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  s += `<rect class="c-body" x="${cx-c.w/2}" y="${cy-c.h/2}" width="${c.w}" height="${c.h}" rx="${c.r}"/>`;
+  const wx = cx + c.screen.x, wy = cy - (c.screen.y - 1);
+  s += `<rect class="c-win" x="${wx-12.25}" y="${wy-6.75}" width="24.5" height="13.5" rx="1.2"/>`;
+  s += `<text class="c-time" x="${wx}" y="${wy+2}" text-anchor="middle">12:34</text>`;
+  if (c.knob.type === 'front') {
+    s += `<circle class="c-knob" cx="${cx+c.knob.x}" cy="${cy-c.knob.y}" r="7.5"/><circle class="c-knob2" cx="${cx+c.knob.x}" cy="${cy-c.knob.y}" r="5.5"/>`;
+  } else if (c.knob.type === 'crown') {
+    s += `<rect class="c-knob" x="${cx+c.w/2}" y="${cy-c.knob.y-4.5}" width="5" height="9" rx="1.2"/>`;
+  } else {
+    s += `<rect class="c-knob" x="${cx+c.knob.x-10}" y="${cy-c.h/2-3.5}" width="20" height="5" rx="1.5"/>`;
+  }
+  if (c.keyring) s += `<circle class="c-ring" cx="${cx}" cy="${cy-c.h/2-3}" r="3.6"/>`;
+  // side view
+  const sx = pad + c.w + extraR + gap;
+  s += `<rect class="c-body" x="${sx}" y="${cy-c.h/2}" width="${c.d}" height="${c.h}" rx="${Math.min(4,c.r)}"/>`;
+  if (c.knob.type === 'front') s += `<rect class="c-knob" x="${sx-9}" y="${cy-c.knob.y-7.5}" width="9" height="15" rx="1.5"/>`;
+  if (c.knob.type === 'crown') s += `<circle class="c-knob" cx="${sx + c.d*0.38}" cy="${cy-c.knob.y}" r="4.5"/>`;
+  if (c.knob.type === 'top') s += `<rect class="c-knob" x="${sx + c.d*0.38 - 10}" y="${cy-c.h/2-3.5}" width="20" height="5" rx="1.5"/>`;
+  if (c.keyring) s += `<circle class="c-ring" cx="${sx+c.d*0.8}" cy="${cy-c.h/2-3}" r="3.2"/>`;
+  if (c.kickstand) { const L = c.h*0.72; s += `<line class="c-stand" x1="${sx+c.d}" y1="${cy-c.h/2+5}" x2="${sx+c.d+L*Math.sin(0.5)}" y2="${cy-c.h/2+5+L*Math.cos(0.5)}"/>`; }
+  s += `<text class="c-dim" x="${cx}" y="${H-1}" text-anchor="middle">front</text><text class="c-dim" x="${sx+c.d/2}" y="${H-1}" text-anchor="middle">side</text>`;
+  return s + '</svg>';
+}
+function dimsText(c){ return `${c.w} × ${c.h} × ${c.d} mm · ${c.knobOut}`; }
+
+const cardsEl = $('#cards'), segEl = $('#designSeg');
+DESIGNS.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'card'; b.dataset.id = c.id; b.setAttribute('aria-pressed','false');
+  b.innerHTML = cardSVG(c) + `<div class="nm"><span>${c.name}</span><span class="tag">${c.tag}</span></div><div class="dims">${dimsText(c)}</div><div class="one">${c.one}</div>`;
+  b.addEventListener('click', () => { setDesign(c.id); $('#bench').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
+  cardsEl.appendChild(b);
+  const s = document.createElement('button');
+  s.textContent = c.name; s.dataset.id = c.id; s.setAttribute('aria-pressed','false');
+  s.addEventListener('click', () => setDesign(c.id));
+  segEl.appendChild(s);
+});
+
+function renderDetail(c){
+  $('#detail').innerHTML = `
+    <div><div class="eyebrow">Selected design</div><h3>${c.name}</h3><p>${c.why}</p>
+      <dl class="kv"><dt>Size</dt><dd class="mono">${c.w} × ${c.h} × ${c.d} mm</dd><dt>Knob</dt><dd>${c.knobOut.replace('+','sticks out ')}</dd><dt>Deck</dt><dd class="mono">cut protoboard to ${c.deck.w} × ${c.deck.h} mm</dd><dt>Print</dt><dd>${c.print}</dd></dl></div>
+    <div><div class="eyebrow">Good</div><ul>${c.pros.map(p=>`<li><span class="plus">+</span> ${p}</li>`).join('')}</ul></div>
+    <div><div class="eyebrow">Trade-offs</div><ul>${c.cons.map(p=>`<li><span class="minus">−</span> ${p}</li>`).join('')}</ul>
+      <p style="font-size:14px;color:var(--muted);margin-top:12px">Use <b>No case</b> on the workbench to see the open-frame version: the same deck on M2 standoffs. Build that first and print the case once everything works.</p></div>`;
+}
+
+// pin table
+const tb = $('#pinTable');
+PINS.forEach(p => {
+  const tr = document.createElement('tr'); tr.dataset.net = p.net;
+  tr.innerHTML = `<td><span class="wdot" style="background:${NETCOLOR[p.net]}"></span>${p.part}</td><td class="m">${p.pin}</td><td class="m">${p.gpio}</td>`;
+  tb.appendChild(tr);
+});
+const schem = $('#schem');
+tb.addEventListener('mouseover', e => {
+  const tr = e.target.closest('tr[data-net]'); if (!tr) return;
+  schem.classList.add('focus');
+  schem.querySelectorAll('[data-net]').forEach(n => n.classList.toggle('on', n.dataset.net === tr.dataset.net));
+});
+tb.addEventListener('mouseleave', () => schem.classList.remove('focus'));
+
+// XIAO pads in schematic
+(function(){
+  const L = ['D0','D1','D2','D3','D4','D5','D6'], R = ['5V','GND','3V3','D10','D9','D8','D7'];
+  let h = '';
+  for (let i=0;i<7;i++){
+    const y = 150 + i*26;
+    h += `<rect class="pad" x="314" y="${y-4}" width="8" height="8"/><text class="pin-l" x="330" y="${y+4}">${L[i]}</text>`;
+    h += `<rect class="pad" x="478" y="${y-4}" width="8" height="8"/><text class="pin-l" x="470" y="${y+4}" text-anchor="end">${R[i]}</text>`;
+  }
+    $('#xpads').innerHTML = h;
+})();
+
+// firmware code
+$('#fwPre').textContent = $('#fwSrc').textContent;
+$('#copyBtn').addEventListener('click', () => {
+  const txt = $('#fwSrc').textContent, btn = $('#copyBtn');
+  const done = () => { btn.textContent = 'Copied'; setTimeout(() => btn.textContent = 'Copy', 1500); };
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents($('#fwPre')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent = 'Selected: press Ctrl+C'; setTimeout(() => btn.textContent = 'Copy', 2500); };
+  try { navigator.clipboard.writeText(txt).then(done, fallback); } catch(e) { fallback(); }
+});
+
+/* =================== OLED SIMULATOR =================== */
+const FB = document.createElement('canvas'); FB.width = 128; FB.height = 64;
+const g = FB.getContext('2d');
+const OUT = $('#oled'); const og = OUT.getContext('2d');
+const IMG = og.createImageData(128, 64);
+const WH = '#fff', BK = '#000';
+const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'], DAYF = ['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+const MONS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const pad2 = n => String(n).padStart(2,'0');
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+
+const S = {
+  screen:'clock', face:0, menuIdx:0, toast:'', toastUntil:0,
+  bright:4, sleepIdx:1, h24:false, autoSync:true, color:'dual', sound:false,
+  lastInput:performance.now(), asleep:false,
+  sw:{run:false, t0:0, acc:0},
+  tm:{mins:5, run:false, end:0, left:0, doneUntil:0, set:true},
+  wifi:{phase:0, t0:0, synced:''},
+  set:{idx:0, edit:false},
+  snake:null, brk:null
+};
+const SLEEPS = [10,30,60,0];
+const MENU = [['clock','CLOCK'],['stopwatch','STOPWATCH'],['timer','TIMER'],['snake','SNAKE'],['breakout','BREAKOUT'],['wifi','WI-FI SYNC'],['settings','SETTINGS']];
+
+function T(s, x, y, size, align){ g.font = (size||8) + 'px Silkscreen, monospace'; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); }
+function R(x,y,w,h){ g.fillRect(x,y,w,h); }
+
+const SEG = {0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg'};
+function digit(n,x,y,w,h,t){
+  const s = SEG[n] || '', hh = Math.floor(h/2);
+  if (s.includes('a')) R(x+t,y,w-2*t,t);
+  if (s.includes('b')) R(x+w-t,y+t,t,hh-t);
+  if (s.includes('c')) R(x+w-t,y+hh,t,h-hh-t);
+  if (s.includes('d')) R(x+t,y+h-t,w-2*t,t);
+  if (s.includes('e')) R(x,y+hh,t,h-hh-t);
+  if (s.includes('f')) R(x,y+t,t,hh-t);
+  if (s.includes('g')) R(x+t,y+hh-Math.floor(t/2),w-2*t,t);
+}
+function segW(str,w,t,gap){ let x=0; for (const ch of str) x += (ch===':' ? t : w) + gap; return x-gap; }
+function segStr(str,x,y,w,h,t,gap,blink){
+  for (const ch of str){
+    if (ch === ':'){ if (!blink){ R(x,y+Math.round(h*.27),t,t); R(x,y+Math.round(h*.68)-t,t,t); } x += t+gap; }
+    else if (ch === ' '){ x += w+gap; }
+    else { digit(+ch,x,y,w,h,t); x += w+gap; }
+  }
+}
+function timeParts(d){
+  let h = d.getHours(); const ap = h < 12 ? 'AM' : 'PM';
+  if (!S.h24){ h = h % 12 || 12; }
+  return { h, m:d.getMinutes(), s:d.getSeconds(), ap, hs: S.h24 ? pad2(h) : String(h) };
+}
+function bitmap(rows,x,y){ rows.forEach((r,j) => { for (let i=0;i<r.length;i++) if (r[i]==='#') R(x+i,y+j,1,1); }); }
+const WIFI = ['.#####.','#.....#','..###..','.#...#.','...#...'];
+function band(title, right){
+  g.fillStyle = WH; T(title, 0, 9);
+  if (right) T(right, 101, 9, 8, 'right');
+  // wifi icon
+  bitmap(WIFI, 104, 2);
+  if (!(S.wifi.phase === 1 || S.wifi.phase === 2)) { for (let i=0;i<7;i++){ g.fillStyle=BK; R(103+i,1+Math.round(i*0.9)+1,1,1); g.fillStyle=WH; R(104+i,1+Math.round(i*0.9),1,1); } }
+  // battery
+  R(114,2,12,7); g.fillStyle = BK; R(115,3,10,5); g.fillStyle = WH; R(116,4,7,3); R(126,4,1,3);
+  for (let x=0;x<128;x+=2) R(x,13,1,1);
+}
+function toast(msg){ S.toast = msg; S.toastUntil = performance.now() + 1100; }
+function drawToast(now){
+  if (now > S.toastUntil) return;
+  g.font = '8px Silkscreen, monospace';
+  const w = Math.ceil(g.measureText(S.toast).width) + 10;
+  g.fillStyle = WH; R(64-w/2, 50, w, 13); g.fillStyle = BK; T(S.toast, 64, 60, 8, 'center'); g.fillStyle = WH;
+}
+
+/* ---- clock faces ---- */
+const FACES = ['BIG','ANALOG','BINARY','MINIMAL'];
+function drawClock(now){
+  const d = new Date(), t = timeParts(d);
+  const dateStr = DAYS[d.getDay()] + ' ' + pad2(d.getDate()) + ' ' + MONS[d.getMonth()];
+  const blink = false;
+  if (S.face === 0){
+    band(dateStr, S.h24 ? '' : t.ap);
+    const str = t.hs + ':' + pad2(t.m);
+    const w = segW(str,22,5,4); segStr(str, Math.round((128-w)/2), 18, 22, 38, 5, 4, blink);
+    R(0, 61, Math.round((t.s + d.getMilliseconds()/1000)/60*128), 2);
+  } else if (S.face === 1){
+    band(MONS[d.getMonth()] + ' ' + pad2(d.getDate()), '');
+    const cx = 32, cy = 39, r = 23;
+    g.strokeStyle = WH; g.lineWidth = 1; g.beginPath(); g.arc(cx+.5, cy+.5, r, 0, Math.PI*2); g.stroke();
+    for (let i=0;i<12;i++){ const a = i/12*Math.PI*2; const r1 = i%3===0 ? r-5 : r-3;
+      g.lineWidth = i%3===0 ? 2 : 1; g.beginPath(); g.moveTo(cx+.5+Math.sin(a)*r1, cy+.5-Math.cos(a)*r1); g.lineTo(cx+.5+Math.sin(a)*(r-1), cy+.5-Math.cos(a)*(r-1)); g.stroke(); }
+    const hr = d.getHours()%12 + d.getMinutes()/60, mn = d.getMinutes() + d.getSeconds()/60, sc = d.getSeconds() + d.getMilliseconds()/1000;
+    const hand = (a,len,lw) => { g.lineWidth = lw; g.beginPath(); g.moveTo(cx+.5, cy+.5); g.lineTo(cx+.5+Math.sin(a)*len, cy+.5-Math.cos(a)*len); g.stroke(); };
+    hand(hr/12*Math.PI*2, 12, 2.4); hand(mn/60*Math.PI*2, 18, 1.6); hand(Math.floor(sc)/60*Math.PI*2, 20, 1);
+    R(cx-1, cy-1, 3, 3);
+    T(t.hs + ':' + pad2(t.m), 66, 36, 16);
+    T(':' + pad2(t.s) + (S.h24 ? '' : ' ' + t.ap), 67, 48);
+    T(DAYF[d.getDay()], 67, 60);
+  } else if (S.face === 2){
+    band('BINARY', S.h24 ? '' : t.ap);
+    const vals = [Math.floor(t.h/10), t.h%10, Math.floor(t.m/10), t.m%10, Math.floor(t.s/10), t.s%10];
+    const xs = [16,26, 44,54, 72,82];
+    vals.forEach((v,i) => { for (let b=0;b<4;b++){ const on = (v >> (3-b)) & 1; const x = xs[i], y = 17 + b*10;
+      if (on) R(x,y,7,7); else { R(x,y,7,1); R(x,y+6,7,1); R(x,y,1,7); R(x+6,y,1,7); } } });
+    T('H',25,63,8,'center'); T('M',53,63,8,'center'); T('S',81,63,8,'center');
+    T(pad2(t.h),110,28,8,'center'); T(pad2(t.m),110,42,8,'center'); T(pad2(t.s),110,56,8,'center');
+    R(98,16,1,46);
+  } else {
+    band(DAYS[d.getDay()], S.h24 ? '' : t.ap);
+    T(t.hs + ':' + pad2(t.m), 64, 42, 24, 'center');
+    const frac = (d.getHours()*3600 + d.getMinutes()*60 + d.getSeconds())/86400;
+    R(0,55,128,1); R(0,62,128,1); R(0,55,1,8); R(127,55,1,8);
+    R(2,57,Math.round(124*frac),4);
+  }
+  drawToast(now);
+}
+
+/* ---- menu ---- */
+function drawMenu(){
+  band('MENU', (S.menuIdx+1) + '/' + MENU.length);
+  const n = MENU.length, top = clamp(S.menuIdx-1, 0, n-4);
+  for (let i=0;i<4;i++){
+    const k = top + i, y = 15 + i*12;
+    if (k === S.menuIdx){ g.fillStyle = WH; R(0,y+1,121,11); g.fillStyle = BK; T('> ' + MENU[k][1], 3, y+10); g.fillStyle = WH; }
+    else T(MENU[k][1], 9, y+10);
+  }
+  for (let y=16;y<64;y+=2) R(125,y,1,1);
+  const th = Math.round(48*4/n), ty = 16 + Math.round(top/(n-4)*(48-th));
+  R(124,ty,3,th);
+}
+
+/* ---- stopwatch ---- */
+function swElapsed(now){ return S.sw.acc + (S.sw.run ? now - S.sw.t0 : 0); }
+function drawStopwatch(now){
+  band('STOPWATCH', S.sw.run ? 'RUN' : '');
+  const ms = swElapsed(now), m = Math.floor(ms/60000)%100, s = Math.floor(ms/1000)%60, cs = Math.floor(ms/10)%100;
+  segStr(pad2(m)+':'+pad2(s), 4, 17, 17, 30, 4, 3, false);
+  T('.' + pad2(cs), 95, 47, 16);
+  T(S.sw.run ? 'PRESS: STOP' : (ms > 0 ? 'PRESS: GO   TURN: RESET' : 'PRESS: START'), 64, 62, 8, 'center');
+}
+
+/* ---- timer ---- */
+function drawTimer(now){
+  const tm = S.tm;
+  if (now < tm.doneUntil){
+    if (Math.floor(now/250)%2){ g.fillStyle = WH; R(0,0,128,64); g.fillStyle = BK; T('TIME!', 64, 42, 24, 'center'); g.fillStyle = WH; }
+    else { T('TIME!', 64, 42, 24, 'center'); }
+    return;
+  }
+  band('TIMER', tm.run ? 'RUN' : (tm.set ? 'SET' : 'PAUSE'));
+  let ms = tm.set ? tm.mins*60000 : (tm.run ? Math.max(0, tm.end - now) : tm.left);
+  const sec = Math.ceil(ms/1000), m = Math.floor(sec/60), s = sec%60;
+  const str = pad2(m) + ':' + pad2(s), w = segW(str,17,4,3);
+  segStr(str, Math.round((128-w)/2), 17, 17, 30, 4, 3, false);
+  T(tm.set ? 'TURN: SET   PRESS: GO' : (tm.run ? 'PRESS: PAUSE' : 'PRESS: GO   TURN: RESET'), 64, 62, 8, 'center');
+}
+function updateTimer(now){
+  const tm = S.tm;
+  if (tm.run && now >= tm.end){ tm.run = false; tm.set = true; tm.doneUntil = now + 4000; S.lastInput = now; beep(1760, .12, 3); }
+}
+
+/* ---- snake ---- */
+function snakeInit(){
+  S.snake = { cells:[{x:9,y:6},{x:8,y:6},{x:7,y:6}], dir:0, food:null, alive:true, paused:false, started:false, score:0, acc:0, step:160, q:[] };
+  snakeFood();
+}
+function snakeFood(){
+  const sn = S.snake; let f;
+  do { f = {x:Math.floor(Math.random()*32), y:Math.floor(Math.random()*12)}; } while (sn.cells.some(c => c.x===f.x && c.y===f.y));
+  sn.food = f;
+}
+const DX = [1,0,-1,0], DY = [0,1,0,-1];
+function snakeUpdate(dt){
+  const sn = S.snake; if (!sn || !sn.alive || sn.paused || !sn.started) return;
+  sn.acc += dt;
+  while (sn.acc >= sn.step){
+    sn.acc -= sn.step;
+    if (sn.q.length) sn.dir = (sn.dir + sn.q.shift() + 4) % 4;
+    const h = sn.cells[0], nh = {x:h.x+DX[sn.dir], y:h.y+DY[sn.dir]};
+    if (nh.x<0 || nh.x>31 || nh.y<0 || nh.y>11 || sn.cells.some(c => c.x===nh.x && c.y===nh.y)){ sn.alive = false; beep(220,.25,1); return; }
+    sn.cells.unshift(nh);
+    if (nh.x===sn.food.x && nh.y===sn.food.y){ sn.score++; sn.step = Math.max(70, sn.step-5); snakeFood(); beep(1320,.03,1); }
+    else sn.cells.pop();
+  }
+}
+function overlay(a,b){ g.fillStyle = WH; R(14,24,100,30); g.fillStyle = BK; R(15,25,98,28); g.fillStyle = WH; T(a,64,37,8,'center'); T(b,64,49,8,'center'); }
+function drawSnake(now){
+  const sn = S.snake;
+  band('SNAKE', String(sn.score));
+  sn.cells.forEach((c,i) => R(c.x*4, 16+c.y*4, 3, 3));
+  const f = sn.food;
+  if (Math.floor(now/300)%2 || !sn.alive){ R(f.x*4+1, 16+f.y*4, 1, 3); R(f.x*4, 17+f.y*4, 3, 1); }
+  if (!sn.started) overlay('TURN = STEER', 'PRESS TO START');
+  else if (!sn.alive) overlay('GAME OVER  ' + sn.score, 'PRESS TO RETRY');
+  else if (sn.paused) overlay('PAUSED', 'PRESS TO GO');
+}
+
+/* ---- breakout ---- */
+function brkInit(){
+  S.brk = { pw:22, px:53, tx:53, ball:{x:63,y:57,vx:0,vy:0}, speed:.065, stuck:true, lives:3, score:0, level:1, over:false, bricks:[] };
+  brkBricks();
+}
+function brkBricks(){ const b = S.brk; b.bricks = []; for (let r=0;r<4;r++) for (let c=0;c<10;c++) b.bricks.push(1); }
+function brkUpdate(dt){
+  const b = S.brk; if (!b || b.over) return;
+  b.px += (b.tx - b.px) * Math.min(1, dt*0.025);
+  if (b.stuck){ b.ball.x = b.px + b.pw/2 - 1; b.ball.y = 57; return; }
+  const steps = Math.max(1, Math.ceil(b.speed*dt/1.2));
+  for (let i=0;i<steps;i++){
+    const bl = b.ball, h = dt/steps;
+    bl.x += bl.vx*h; bl.y += bl.vy*h;
+    if (bl.x < 0){ bl.x = 0; bl.vx = Math.abs(bl.vx); }
+    if (bl.x > 126){ bl.x = 126; bl.vx = -Math.abs(bl.vx); }
+    if (bl.y < 15){ bl.y = 15; bl.vy = Math.abs(bl.vy); }
+    if (bl.vy > 0 && bl.y+2 >= 60 && bl.y+2 <= 63 && bl.x+2 >= b.px && bl.x <= b.px+b.pw){
+      const hit = clamp((bl.x+1 - (b.px+b.pw/2)) / (b.pw/2), -1, 1);
+      const ang = hit * 1.05;
+      bl.vx = Math.sin(ang)*b.speed; bl.vy = -Math.cos(ang)*b.speed; beep(880,.02,1);
+    }
+    const col = Math.floor((bl.x+1-4)/12), row = Math.floor((bl.y+1-18)/4);
+    if (row>=0 && row<4 && col>=0 && col<10 && b.bricks[row*10+col]){
+      b.bricks[row*10+col] = 0; bl.vy = -bl.vy; b.score += 10; beep(1500,.02,1);
+      if (b.bricks.every(v => !v)){ b.level++; b.speed *= 1.12; brkBricks(); b.stuck = true; }
+    }
+    if (bl.y > 64){ b.lives--; b.stuck = true; beep(200,.2,1); if (b.lives <= 0) b.over = true; break; }
+  }
+}
+function drawBreakout(){
+  const b = S.brk;
+  band('BRK', String(b.score));
+  for (let i=0;i<b.lives;i++) R(30+i*5, 4, 3, 3);
+  b.bricks.forEach((v,i) => { if (v){ const r = Math.floor(i/10), c = i%10; R(4+c*12, 18+r*4, 11, 3); } });
+  R(Math.round(b.px), 60, b.pw, 2);
+  R(Math.round(b.ball.x), Math.round(b.ball.y), 2, 2);
+  if (b.over) overlay('GAME OVER  ' + b.score, 'PRESS TO RETRY');
+  else if (b.stuck && b.score === 0 && b.lives === 3) T('PRESS TO LAUNCH', 64, 46, 8, 'center');
+}
+
+/* ---- wifi ---- */
+function updateWifi(now){
+  const w = S.wifi; if (!w.phase) return;
+  const e = now - w.t0;
+  const ph = e < 1400 ? 1 : e < 2500 ? 2 : e < 6000 ? 3 : 0;
+  if (ph === 3 && w.phase !== 3){ const d = new Date(); w.synced = pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds()); beep(1320,.05,2); }
+  w.phase = ph; S.lastInput = now;
+}
+function drawWifi(now){
+  const w = S.wifi, dots = '.'.repeat(1 + Math.floor(now/300)%3);
+  band('WI-FI SYNC', '');
+  if (w.phase === 0){ T('RADIO OFF', 64, 34, 16, 'center'); T('PRESS TO SYNC TIME', 64, 47, 8, 'center'); T('NETWORK: HOME', 64, 59, 8, 'center'); }
+  else if (w.phase === 1){ T('CONNECTING' + dots, 4, 32); T('NETWORK: HOME', 4, 44); T('RADIO ON', 4, 56); }
+  else if (w.phase === 2){ T('ASKING NTP' + dots, 4, 32); T('POOL.NTP.ORG', 4, 44); T('RADIO ON', 4, 56); }
+  else { T('SYNCED', 64, 33, 16, 'center'); T('CLOCK SET ' + w.synced, 64, 46, 8, 'center'); T('RADIO OFF AGAIN', 64, 58, 8, 'center'); }
+}
+
+/* ---- settings ---- */
+function setRows(){ return [['BRIGHT', ''], ['SLEEP', SLEEPS[S.sleepIdx] ? SLEEPS[S.sleepIdx]+'S' : 'NEVER'], ['24 HOUR', S.h24 ? 'ON' : 'OFF'], ['AUTO SYNC', S.autoSync ? '6:30' : 'OFF']]; }
+function drawSettings(now){
+  band('SETTINGS', S.set.edit ? 'EDIT' : '');
+  setRows().forEach((r,i) => {
+    const y = 15 + i*12, sel = i === S.set.idx;
+    if (sel){ g.fillStyle = WH; R(0,y+1,128,11); g.fillStyle = BK; }
+    T(r[0], 3, y+10);
+    if (i === 0){ for (let k=0;k<4;k++){ if (k < S.bright) R(96+k*7, y+3, 5, 7); else { R(96+k*7,y+3,5,1); R(96+k*7,y+9,5,1); R(96+k*7,y+3,1,7); R(100+k*7,y+3,1,7); } } }
+    else { const v = (sel && S.set.edit && Math.floor(now/350)%2) ? '' : r[1]; T(sel && S.set.edit ? '<' + v + '>' : v, 125, y+10, 8, 'right'); }
+    if (i === 0 && sel && S.set.edit && Math.floor(now/350)%2){ T('<', 88, y+10); }
+    g.fillStyle = WH;
+  });
+}
+
+/* ---- input ---- */
+let actx = null;
+function ensureAudio(){ if (S.sound && !actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {} } }
+function beep(f, dur, n){
+  if (!S.sound || !actx) return;
+  for (let i=0;i<(n||1);i++){
+    const o = actx.createOscillator(), gn = actx.createGain(), t0 = actx.currentTime + i*(dur+0.06);
+    o.type = 'square'; o.frequency.value = f; gn.gain.setValueAtTime(0.04, t0); gn.gain.setValueAtTime(0, t0+dur);
+    o.connect(gn).connect(actx.destination); o.start(t0); o.stop(t0+dur+0.02);
+  }
+}
+function canSleep(){
+  const sn = S.snake, b = S.brk;
+  if (S.screen === 'snake' && sn && sn.started && sn.alive && !sn.paused) return false;
+  if (S.screen === 'breakout' && b && !b.stuck && !b.over) return false;
+  if (S.wifi.phase) return false;
+  if (S.screen === 'stopwatch' && S.sw.run) return false;
+  return SLEEPS[S.sleepIdx] > 0;
+}
+
+function input(type, dir){
+  ensureAudio();
+  const now = performance.now();
+  if (type === 'turn') spinKnob(dir);
+  if (S.asleep){ S.asleep = false; S.lastInput = now; return; }
+  S.lastInput = now;
+  if (now < S.tm.doneUntil){ S.tm.doneUntil = 0; return; }
+  if (type === 'long'){
+    if (S.screen === 'menu') S.screen = 'clock';
+    else if (S.screen === 'clock') toast('PRESS = MENU');
+    else { S.screen = 'menu'; S.set.edit = false; if (S.snake) S.snake.paused = true; }
+    return;
+  }
+  const sc = S.screen;
+  if (sc === 'clock'){
+    if (type === 'turn'){ S.face = (S.face + dir + FACES.length) % FACES.length; toast(FACES[S.face] + ' ' + (S.face+1) + '/' + FACES.length); }
+    else { S.screen = 'menu'; }
+  } else if (sc === 'menu'){
+    if (type === 'turn') S.menuIdx = clamp(S.menuIdx + dir, 0, MENU.length-1);
+    else {
+      const id = MENU[S.menuIdx][0];
+      S.screen = id;
+      if (id === 'snake' && (!S.snake || !S.snake.alive)) snakeInit();
+      if (id === 'breakout' && (!S.brk || S.brk.over)) brkInit();
+    }
+  } else if (sc === 'stopwatch'){
+    if (type === 'press'){ if (S.sw.run){ S.sw.acc += now - S.sw.t0; S.sw.run = false; } else { S.sw.t0 = now; S.sw.run = true; } }
+    else if (!S.sw.run){ S.sw.acc = 0; }
+  } else if (sc === 'timer'){
+    const tm = S.tm;
+    if (type === 'turn'){ if (tm.set) tm.mins = clamp(tm.mins + dir, 1, 99); else if (!tm.run){ tm.set = true; } }
+    else {
+      if (tm.set){ tm.end = now + tm.mins*60000; tm.run = true; tm.set = false; }
+      else if (tm.run){ tm.left = tm.end - now; tm.run = false; }
+      else { tm.end = now + tm.left; tm.run = true; }
+    }
+  } else if (sc === 'snake'){
+    const sn = S.snake;
+    if (type === 'turn'){ if (sn.alive && sn.started && !sn.paused && sn.q.length < 2) sn.q.push(dir > 0 ? 1 : -1); }
+    else { if (!sn.alive) { snakeInit(); S.snake.started = true; } else if (!sn.started) sn.started = true; else sn.paused = !sn.paused; }
+  } else if (sc === 'breakout'){
+    const b = S.brk;
+    if (type === 'turn') b.tx = clamp(b.tx + dir*9, 0, 128 - b.pw);
+    else {
+      if (b.over) brkInit();
+      else if (b.stuck){ b.stuck = false; const a = (Math.random()*.6 - .3); b.ball.vx = Math.sin(a)*b.speed; b.ball.vy = -Math.cos(a)*b.speed; }
+    }
+  } else if (sc === 'wifi'){
+    if (type === 'press' && S.wifi.phase === 0){ S.wifi.phase = 1; S.wifi.t0 = now; }
+  } else if (sc === 'settings'){
+    const st = S.set;
+    if (type === 'turn'){
+      if (!st.edit) st.idx = clamp(st.idx + dir, 0, 3);
+      else if (st.idx === 0) S.bright = clamp(S.bright + dir, 1, 4);
+      else if (st.idx === 1) S.sleepIdx = clamp(S.sleepIdx + dir, 0, SLEEPS.length-1);
+    } else {
+      if (st.idx === 2) S.h24 = !S.h24;
+      else if (st.idx === 3) S.autoSync = !S.autoSync;
+      else st.edit = !st.edit;
+    }
+  }
+}
+
+/* ---- render loop for the OLED ---- */
+const COLORS = { white:[[232,244,255],[232,244,255]], blue:[[70,190,255],[70,190,255]], dual:[[255,212,64],[70,190,255]] };
+const BRIGHT = [0, .42, .62, .82, 1];
+let lastT = performance.now();
+const statusEl = $('#simStatus'), sleepNote = $('#sleepNote');
+let lastStatus = '';
+function simFrame(now){
+  const dt = Math.min(50, now - lastT); lastT = now;
+  updateTimer(now); updateWifi(now);
+  if (S.screen === 'snake') snakeUpdate(dt);
+  if (S.screen === 'breakout') brkUpdate(dt);
+  const lim = SLEEPS[S.sleepIdx]*1000;
+  if (!S.asleep && canSleep() && now - S.lastInput > lim) S.asleep = true;
+
+  g.fillStyle = BK; g.fillRect(0,0,128,64); g.fillStyle = WH; g.strokeStyle = WH;
+  if (!S.asleep){
+    switch (S.screen){
+      case 'clock': drawClock(now); break;
+      case 'menu': drawMenu(); break;
+      case 'stopwatch': drawStopwatch(now); break;
+      case 'timer': drawTimer(now); break;
+      case 'snake': drawSnake(now); break;
+      case 'breakout': drawBreakout(); break;
+      case 'wifi': drawWifi(now); break;
+      case 'settings': drawSettings(now); break;
+    }
+    if (S.screen !== 'clock') drawToast(now);
+  }
+  // threshold to 1-bit and colorize like a real SSD1306
+  const src = g.getImageData(0,0,128,64).data, dst = IMG.data, col = COLORS[S.color], br = BRIGHT[S.bright];
+  for (let i=0, p=0; i<src.length; i+=4, p++){
+    const on = src[i] > 110 && src[i+3] > 110;
+    const c = (p >> 7) < 16 ? col[0] : col[1];
+    if (on){ dst[i] = c[0]*br; dst[i+1] = c[1]*br; dst[i+2] = c[2]*br; }
+    else { dst[i] = 4; dst[i+1] = 6; dst[i+2] = 9; }
+    dst[i+3] = 255;
+  }
+  og.putImageData(IMG, 0, 0);
+  sleepNote.hidden = !S.asleep;
+  let st;
+  if (S.asleep) st = 'deep sleep · screen off · radio off';
+  else if (S.wifi.phase === 1 || S.wifi.phase === 2) st = 'radio ON (sync in progress)';
+  else { const left = canSleep() ? Math.max(0, Math.ceil((lim - (now - S.lastInput))/1000)) : null; st = 'awake · radio off' + (left !== null ? ' · sleeps in ' + left + ' s' : ''); }
+  if (st !== lastStatus){ statusEl.textContent = st; lastStatus = st; }
+}
+
+/* ---- knob widget ---- */
+const knob = $('#knob'), knobRot = $('#knobRot');
+let kAngle = 0;
+function setKnobVisual(){ knobRot.style.transform = 'rotate(' + kAngle + 'deg)'; }
+let drag = null;
+knob.addEventListener('pointerdown', e => {
+  e.preventDefault(); knob.setPointerCapture(e.pointerId); knob.classList.add('pressed');
+  const r = knob.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+  drag = { cx, cy, last: Math.atan2(e.clientY-cy, e.clientX-cx)*180/Math.PI, acc:0, moved:0, long:false, timer:null };
+  drag.timer = setTimeout(() => { if (drag && drag.moved < 8){ drag.long = true; knob.classList.remove('pressed'); input('long'); } }, 600);
+});
+knob.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.cx, dy = e.clientY - drag.cy;
+  if (Math.hypot(dx,dy) < 12) return;
+  const a = Math.atan2(dy, dx)*180/Math.PI;
+  let d = a - drag.last; if (d > 180) d -= 360; if (d < -180) d += 360;
+  drag.last = a; drag.acc += d; drag.moved += Math.abs(d);
+  kAngle += d; setKnobVisual(); knobTarget3d -= d*Math.PI/180;
+  while (drag.acc >= 18){ drag.acc -= 18; input('turn', 1, true); }
+  while (drag.acc <= -18){ drag.acc += 18; input('turn', -1, true); }
+});
+function endDrag(){ if (!drag) return; clearTimeout(drag.timer); knob.classList.remove('pressed'); if (!drag.long && drag.moved < 8) input('press'); drag = null; }
+knob.addEventListener('pointerup', endDrag);
+knob.addEventListener('pointercancel', () => { if (drag){ clearTimeout(drag.timer); drag = null; knob.classList.remove('pressed'); } });
+function spinKnob(dir){ if (!drag){ kAngle += dir*18; setKnobVisual(); knobTarget3d -= dir*Math.PI/10; } }
+
+$('#bL').addEventListener('click', () => input('turn', -1));
+$('#bR').addEventListener('click', () => input('turn', 1));
+$('#bP').addEventListener('click', () => input('press'));
+$('#bH').addEventListener('click', () => input('long'));
+$('#sim').addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT' || e.target.tagName === 'INPUT') return;
+  const k = e.key;
+  if (k === 'ArrowRight' || k === 'ArrowUp'){ input('turn', 1); e.preventDefault(); }
+  else if (k === 'ArrowLeft' || k === 'ArrowDown'){ input('turn', -1); e.preventDefault(); }
+  else if ((k === 'Enter' || k === ' ') && e.target === knob){ input('press'); e.preventDefault(); }
+  else if (k === 'Escape' || k === 'Backspace'){ input('long'); e.preventDefault(); }
+});
+let wheelAcc = 0;
+OUT.addEventListener('wheel', e => { e.preventDefault(); wheelAcc += e.deltaY; while (wheelAcc > 40){ wheelAcc -= 40; input('turn', 1); } while (wheelAcc < -40){ wheelAcc += 40; input('turn', -1); } }, {passive:false});
+$('#oledColor').addEventListener('change', e => { S.color = e.target.value; });
+$('#sound').addEventListener('change', e => { S.sound = e.target.checked; ensureAudio(); });
+
+/* =================== 3D WORKBENCH =================== */
+let knobTarget3d = 0;
+const viewer = $('#viewer');
+let THREE3 = window.THREE, renderer = null;
+if (!THREE3){
+  const n = document.createElement('div'); n.className = 'ov'; n.style.cssText = 'inset:0;display:flex;align-items:center;justify-content:center;font-size:14px';
+  n.textContent = 'The 3D view could not load. The screen, designs and wiring still work.'; viewer.appendChild(n);
+}
+const T3 = THREE3;
+let scene, camera, dev, oledTex, knobPivot = null, wiresGroup, shellMat, edgeMat, shellGroups = [], standoffs = null, partsList = [], anchors = {}, curDesign = null;
+const O = { theta:.62, phi:1.16, r:200, tt:.62, tp:1.16, tr:200, zoom:1 };
+
+function std(c, r, m){ return new T3.MeshStandardMaterial({color:c, roughness: r==null?.5:r, metalness: m||0}); }
+let M = {};
+function initMaterials(){
+  M = {
+    pcbBlue: std(0x1a4aa6,.55), pcbBlack: std(0x1c1f23,.5), pcbPurple: std(0x34307a,.55),
+    glass: std(0x06080b,.12,.1), gold: std(0xd2a44a,.35,.5), silver: std(0xc4c9cf,.32,.45),
+    steel: std(0xa3a9b0,.3,.5), plastic: std(0x16181b,.7), knob: std(0x2a2e34,.32,.45),
+    white: std(0xeeeeee,.6), brass: std(0xc9a24a,.35,.5), tape: std(0xd9a441,.5), cut: std(0x0b0c0e,.9),
+    standoff: std(0xc9a24a,.35,.5)
+  };
+  shellMat = new T3.MeshStandardMaterial({color:0x2f343b, roughness:.62, metalness:0, side:T3.DoubleSide});
+  edgeMat = new T3.LineBasicMaterial({color:0xffffff, transparent:true, opacity:.35});
+}
+function mesh(geo, mat){ const m = new T3.Mesh(geo, mat); return m; }
+function box(w,h,d,mat){ return mesh(new T3.BoxGeometry(w,h,d), mat); }
+function cyl(r,h,mat,seg){ return mesh(new T3.CylinderGeometry(r,r,h,seg||24), mat); }
+function anchor(grp, name, x,y,z, nx,ny,nz){ const o = new T3.Object3D(); o.position.set(x,y,z); o.userData.n = new T3.Vector3(nx,ny,nz); o.name = name; grp.add(o); return o; }
+function rrPath(p, cx, cy, w, h, r){
+  r = Math.min(r, w/2-0.01, h/2-0.01);
+  const x0 = cx-w/2, x1 = cx+w/2, y0 = cy-h/2, y1 = cy+h/2;
+  p.moveTo(x0+r, y0); p.lineTo(x1-r, y0); p.absarc(x1-r, y0+r, r, -Math.PI/2, 0, false);
+  p.lineTo(x1, y1-r); p.absarc(x1-r, y1-r, r, 0, Math.PI/2, false);
+  p.lineTo(x0+r, y1); p.absarc(x0+r, y1-r, r, Math.PI/2, Math.PI, false);
+  p.lineTo(x0, y0+r); p.absarc(x0+r, y0+r, r, Math.PI, Math.PI*1.5, false);
+  return p;
+}
+function knurl(r, h, n){
+  const geo = new T3.CylinderGeometry(r, r, h, n*4, 1);
+  const pos = geo.attributes.position;
+  for (let i=0;i<pos.count;i++){
+    const x = pos.getX(i), z = pos.getZ(i), rr = Math.hypot(x,z);
+    if (rr > r*0.9){ const a = Math.atan2(z,x); const f = (Math.floor((a+Math.PI)/(2*Math.PI)*n*2) % 2) ? 1 : 0.93; pos.setX(i, x*f); pos.setZ(i, z*f); }
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+function canvasTex(w,h,draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T3.CanvasTexture(c); t.encoding = T3.sRGBEncoding; return t; }
+let protoCanvas = null;
+function protoTex(w,h){
+  if (!protoCanvas){ protoCanvas = document.createElement('canvas'); protoCanvas.width = protoCanvas.height = 32; const x = protoCanvas.getContext('2d');
+    x.fillStyle = '#2E6C4A'; x.fillRect(0,0,32,32); x.fillStyle = '#C8913F'; x.beginPath(); x.arc(16,16,10,0,Math.PI*2); x.fill(); x.fillStyle = '#121212'; x.beginPath(); x.arc(16,16,4,0,Math.PI*2); x.fill(); }
+  const t = new T3.CanvasTexture(protoCanvas); t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(w/2.54, h/2.54); t.encoding = T3.sRGBEncoding; t.anisotropy = 4; return t;
+}
+
+/* ---- parts ---- */
+function makeOLED(){
+  const grp = new T3.Group(); grp.userData.label = '0.96″ OLED · SSD1306 · I2C 0x3C';
+  grp.add(box(27.3, 27.8, 1.6, M.pcbBlue));
+  const gl = box(26, 19, 1.3, M.glass); gl.position.set(0, -1.6, 1.45); grp.add(gl);
+  const scr = new T3.Mesh(new T3.PlaneGeometry(21.7, 10.85), new T3.MeshBasicMaterial({map:oledTex})); scr.position.set(0, -1.0, 2.12); grp.add(scr);
+  const fpc = box(12, 2, 0.3, M.tape); fpc.position.set(0, -11.6, 0.95); grp.add(fpc);
+  const names = ['GND','VCC','SCL','SDA'];
+  names.forEach((n,i) => { const x = -3.81 + i*2.54; const p = box(.64,.64,5.5,M.gold); p.position.set(x, 12.2, -2.2); grp.add(p); const h = box(2.4,2.4,2.5,M.plastic); h.position.set(x,12.2,-2.2); grp.add(h); anchor(grp, n, x, 12.2, -4.8, 0,0,-1); });
+  [[-11.6,11.9],[11.6,11.9],[-11.6,-11.9],[11.6,-11.9]].forEach(([x,y]) => { const c = cyl(1.1, 1.7, M.cut, 12); c.rotation.x = Math.PI/2; c.position.set(x,y,0); grp.add(c); });
+  return grp;
+}
+function makeXIAO(){
+  const grp = new T3.Group(); grp.userData.label = 'XIAO ESP32-C5 · charger built in';
+  grp.add(box(17.8, 21, 1.2, M.pcbBlack));
+  const sh = box(12, 12.5, 2.2, M.silver); sh.position.set(0, -1.5, 1.7); grp.add(sh);
+  const usb = box(9, 7.3, 3.2, M.steel); usb.position.set(0, 7.85, 2.2); grp.add(usb);
+  const ufl = cyl(1.2, 1.2, M.gold, 12); ufl.rotation.x = Math.PI/2; ufl.position.set(6, -8, 1.2); grp.add(ufl);
+  const L = ['D0','D1','D2','D3','D4','D5','D6'], Rr = ['5V','GND','3V3','D10','D9','D8','D7'];
+  for (let i=0;i<7;i++){
+    const y = 7.62 - i*2.54;
+    const a = box(1.6,1.4,1.3,M.gold); a.position.set(-8.1,y,0); grp.add(a);
+    const b = box(1.6,1.4,1.3,M.gold); b.position.set(8.1,y,0); grp.add(b);
+    anchor(grp, L[i], -8.1, y, -0.7, 0,0,-1); anchor(grp, Rr[i], 8.1, y, -0.7, 0,0,-1);
+  }
+  const bp = box(2.2,1.6,.2,M.gold); bp.position.set(-2.2,-6,-0.7); grp.add(bp);
+  const bn = box(2.2,1.6,.2,M.gold); bn.position.set(2.2,-6,-0.7); grp.add(bn);
+  anchor(grp, 'BAT+', -2.2, -6, -0.8, 0,0,-1); anchor(grp, 'BAT-', 2.2, -6, -0.8, 0,0,-1);
+  return grp;
+}
+function makeRTC(){
+  const grp = new T3.Group(); grp.userData.label = 'RTC · DS3231 + CR2032 coin cell';
+  grp.add(box(22, 18, 1.6, M.pcbPurple));
+  const chip = box(10, 7.5, 2.2, M.plastic); chip.position.set(-3, -3, -1.9); grp.add(chip);
+  const holder = cyl(9.6, 1.2, M.plastic, 32); holder.rotation.x = Math.PI/2; holder.position.set(0, -0.5, 1.4); grp.add(holder);
+  const coin = cyl(9.2, 3.2, M.silver, 40); coin.rotation.x = Math.PI/2; coin.position.set(0, -0.5, 3.6); grp.add(coin);
+  ['GND','VCC','SCL','SDA'].forEach((n,i) => { const x = -3.81 + i*2.54; const p = box(.64,.64,3,M.gold); p.position.set(x, 7.8, -2.2); grp.add(p); anchor(grp, n, x, 7.8, -3.4, 0,0,-1); });
+  return grp;
+}
+function makeBattery(){
+  const grp = new T3.Group(); grp.userData.label = 'LiPo 1100 mAh · 50 × 34 × 6 mm';
+  const sh = new T3.Shape(); rrPath(sh, 0, 0, 49, 33, 2);
+  const geo = new T3.ExtrudeGeometry(sh, {depth:5, bevelEnabled:true, bevelThickness:.5, bevelSize:.5, bevelSegments:2, curveSegments:8});
+  geo.translate(0,0,-2.5);
+  grp.add(mesh(geo, std(0xb8bdc3,.38,.35)));
+  const tape = box(3, 30, 6.2, M.tape); tape.position.set(-24.2, 0, 0); grp.add(tape);
+  const lbl = canvasTex(256,170,(x,w,h) => { x.fillStyle = '#F4F1E6'; x.fillRect(0,0,w,h); x.fillStyle = '#1b1b1b'; x.font = 'bold 34px sans-serif'; x.fillText('LiPo 3.7V', 18, 52); x.font = 'bold 44px sans-serif'; x.fillText('1100mAh', 18, 104); x.font = '24px monospace'; x.fillText('603450  4.07Wh', 18, 148); });
+  const pl = new T3.Mesh(new T3.PlaneGeometry(30, 20), new T3.MeshStandardMaterial({map:lbl, roughness:.7}));
+  pl.rotation.y = Math.PI; pl.position.set(4, 0, -3.02); grp.add(pl);
+  anchor(grp, '+', -25.8, 2.5, 0, -1,0,0); anchor(grp, '-', -25.8, -2.5, 0, -1,0,0);
+  return grp;
+}
+function makeEncoder(kind, knobStart){
+  const grp = new T3.Group(); grp.userData.label = 'EC11 rotary encoder with push switch';
+  const base = box(12, 1.5, 13, M.plastic); base.position.y = .75; grp.add(base);
+  const body = box(12, 6, 12, M.steel); body.position.y = 4.5; grp.add(body);
+  const bush = cyl(3.5, 5, M.brass, 20); bush.position.y = 10; grp.add(bush);
+  const knobDim = kind === 'front' ? {r:7.5,h:10} : kind === 'crown' ? {r:4.5,h:6} : {r:10,h:5};
+  const shaftLen = Math.max(2, knobStart + knobDim.h*0.7 - 12.5);
+  const shaft = cyl(3, shaftLen, M.steel, 16); shaft.position.y = 12.5 + shaftLen/2; grp.add(shaft);
+  [-2.5,0,2.5].forEach(x => { const l = box(.8,3,.3,M.steel); l.position.set(x,-1.5,-6.6); grp.add(l); });
+  [-2.5,2.5].forEach(x => { const l = box(.8,3,.3,M.steel); l.position.set(x,-1.5,6.6); grp.add(l); });
+  const lug1 = box(2.2,3.5,.4,M.steel); lug1.position.set(-6.2,-1,0); lug1.rotation.y = Math.PI/2; grp.add(lug1);
+  const lug2 = lug1.clone(); lug2.position.x = 6.2; grp.add(lug2);
+  anchor(grp, 'A', -2.5, -3, -6.6, 0,-1,0); anchor(grp, 'C', 0, -3, -6.6, 0,-1,0); anchor(grp, 'B', 2.5, -3, -6.6, 0,-1,0);
+  anchor(grp, 'S1', -2.5, -3, 6.6, 0,-1,0); anchor(grp, 'S2', 2.5, -3, 6.6, 0,-1,0);
+  const piv = new T3.Group(); piv.position.y = knobStart; piv.userData.label = kind === 'crown' ? 'Crown knob (9 mm)' : kind === 'top' ? 'Top dial wheel (20 mm)' : 'Knob (15 mm)';
+  const k = mesh(knurl(knobDim.r, knobDim.h, kind === 'top' ? 30 : 18), M.knob); k.position.y = knobDim.h/2; piv.add(k);
+  const ind = box(1, .4, knobDim.r*0.55, M.white); ind.position.set(0, knobDim.h+.15, knobDim.r*0.45); piv.add(ind);
+  if (kind === 'front'){ const cap = cyl(knobDim.r*0.78, .6, std(0x3a3f46,.3,.4), 32); cap.position.y = knobDim.h + .1; piv.add(cap); }
+  grp.add(piv);
+  knobPivot = piv;
+  return grp;
+}
+function makeSwitch(){
+  const grp = new T3.Group(); grp.userData.label = 'Power slide switch (SS12D00)';
+  grp.add(box(8.6, 3.6, 4, M.plastic));
+  const act = box(1.6, 3.2, 1.6, M.white); act.position.set(-1, -3, 0); grp.add(act);
+  anchor(grp, '1', -2.5, 2, 0, 0,1,0); anchor(grp, '2', 0, 2, 0, 0,1,0);
+  [-2.5,0,2.5].forEach(x => { const l = box(.5,2,.5,M.steel); l.position.set(x,2.6,0); grp.add(l); });
+  return grp;
+}
+function makeDeck(w,h){
+  const m = new T3.MeshStandardMaterial({map:protoTex(w,h), roughness:.6});
+  const d = box(w,h,1.6,m); d.userData.label = `Protoboard deck · ${w} × ${h} mm`;
+  return d;
+}
+
+/* ---- shell ---- */
+function makeShell(c){
+  const t = 1.5, {w,h,d,r} = c;
+  const front = new T3.Group(), back = new T3.Group();
+  front.userData.label = '3D-printed case · front shell'; back.userData.label = '3D-printed case · back shell';
+  front.userData.shell = back.userData.shell = true;
+  // front plate with holes (bevelled)
+  const fs = new T3.Shape(); rrPath(fs, 0, 0, w-1, h-1, Math.max(.5,r-.5));
+  const win = new T3.Path(); rrPath(win, c.screen.x, c.screen.y - 1.0, 25.5, 14.5, 1.6); fs.holes.push(win);
+  if (c.knob.type === 'front'){ const kh = new T3.Path(); kh.absarc(c.knob.x, c.knob.y, 4.2, 0, Math.PI*2, true); fs.holes.push(kh); }
+  const fg = new T3.ExtrudeGeometry(fs, {depth:t-1, bevelEnabled:true, bevelThickness:.5, bevelSize:.5, bevelSegments:2, curveSegments:28});
+  const fp = mesh(fg, shellMat); fp.position.z = d/2 - t + .5; front.add(fp);
+  const bs = new T3.Shape(); rrPath(bs, 0, 0, w-1, h-1, Math.max(.5,r-.5));
+  const bg = new T3.ExtrudeGeometry(bs, {depth:t-1, bevelEnabled:true, bevelThickness:.5, bevelSize:.5, bevelSegments:2, curveSegments:28});
+  const bp = mesh(bg, shellMat); bp.position.z = -d/2 + .5; back.add(bp);
+  const ring = () => { const s = new T3.Shape(); rrPath(s, 0, 0, w, h, r); const inn = new T3.Path(); rrPath(inn, 0, 0, w-2*t, h-2*t, Math.max(.6, r-t)); s.holes.push(inn); return s; };
+  const wd = d/2 - t - 0.15;
+  const fw = mesh(new T3.ExtrudeGeometry(ring(), {depth:wd, bevelEnabled:false, curveSegments:28}), shellMat); fw.position.z = 0.15; front.add(fw);
+  const bw = mesh(new T3.ExtrudeGeometry(ring(), {depth:wd, bevelEnabled:false, curveSegments:28}), shellMat); bw.position.z = -d/2 + t; back.add(bw);
+  [fp,bp,fw,bw].forEach(m => { const e = new T3.LineSegments(new T3.EdgesGeometry(m.geometry, 35), edgeMat); e.position.copy(m.position); e.userData.edge = true; m.parent.add(e); });
+  // usb opening
+  const zU = c.deckFront - 5.6;
+  const usb = box(10.5, 2.2, 4.4, M.cut); usb.position.set(c.xiao.x, -h/2 + .55, zU); (zU > 0 ? front : back).add(usb);
+  if (c.keyring){ const kr = mesh(new T3.TorusGeometry(4.2, 1.5, 12, 32), shellMat); kr.rotation.y = Math.PI/2; kr.position.set(0, h/2 + 2.4, -d/2 + 5); back.add(kr); }
+  if (c.kickstand){
+    const piv = new T3.Group(); piv.position.set(0, h/2 - 5, -d/2);
+    const plate = mesh(new T3.ExtrudeGeometry(rrPath(new T3.Shape(), 0, 0, w*0.5, h*0.72, 3), {depth:1.6, bevelEnabled:false}), shellMat);
+    plate.position.set(0, -h*0.36, -1.6); piv.add(plate); piv.rotation.x = 0.5; back.add(piv);
+    const hinge = cyl(1.4, w*0.5, shellMat, 16); hinge.rotation.z = Math.PI/2; hinge.position.set(0, h/2-5, -d/2-0.6); back.add(hinge);
+  }
+  return {front, back};
+}
+
+/* ---- device build ---- */
+function disposeGroup(grp){ grp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map && o.material.map !== oledTex) o.material.map.dispose(); }); while (grp.children.length) grp.remove(grp.children[0]); }
+function addPart(name, obj, dir, mag){ obj.userData.part = name; dev.add(obj); const p = {name, obj, base:obj.position.clone(), dir:new T3.Vector3(...dir), mag}; partsList.push(p); return p; }
+
+function buildDevice(c){
+  disposeGroup(dev); partsList = []; shellGroups = [];
+  const {w,h,d} = c, fi = d/2 - 1.5, bi = -d/2 + 1.5;
+  const glassFront = fi - 0.6, oledZ = glassFront - 2.1;
+  const deckFront = c.knob.type === 'front' ? fi - 7.5 : oledZ - 0.8 - 2.5;
+  c.deckFront = deckFront;
+  const zMid = (fi + bi + 6)/2;
+
+  const bat = makeBattery(); bat.position.set(c.bat.x, c.bat.y, bi + 3); bat.rotation.z = c.bat.rot || 0; addPart('bat', bat, [0,0,-1], 26);
+  const deck = makeDeck(c.deck.w, c.deck.h); deck.position.set(c.deck.x, c.deck.y, deckFront - .8); addPart('deck', deck, [0,0,0], 0);
+  const oled = makeOLED(); oled.position.set(c.screen.x, c.screen.y, oledZ); addPart('oled', oled, [0,0,1], 20);
+  const xiao = makeXIAO(); xiao.rotation.x = Math.PI; xiao.position.set(c.xiao.x, c.xiao.y, deckFront - 1.6 - 1.0 - 0.6); addPart('xiao', xiao, [0,0,-1], 12);
+
+  let enc;
+  if (c.knob.type === 'front'){
+    const ks = (d/2 + .4) - deckFront; enc = makeEncoder('front', ks);
+    enc.rotation.x = Math.PI/2; enc.position.set(c.knob.x, c.knob.y, deckFront); addPart('enc', enc, [0,0,1], 20);
+  } else if (c.knob.type === 'crown'){
+    const bx = w/2 - 1.5 - 12; const ks = (w/2 + .4) - bx; enc = makeEncoder('crown', ks);
+    enc.rotation.z = -Math.PI/2; enc.position.set(bx, c.knob.y, zMid); addPart('enc', enc, [1,0,0], 16);
+  } else {
+    const by = h/2 - 1.5 - 9; enc = makeEncoder('top', (h/2 - 2) - by);
+    enc.position.set(c.knob.x, by, zMid); addPart('enc', enc, [0,1,0], 16);
+  }
+
+  const sh = makeShell(c);
+  addPart('shellF', sh.front, [0,0,1], 34); addPart('shellB', sh.back, [0,0,-1], 40);
+  shellGroups = [sh.front, sh.back];
+
+  // standoffs for open-frame mode
+  standoffs = new T3.Group(); standoffs.userData.label = 'M2 brass standoffs (open-frame build)';
+  const sL = (deckFront - 1.6) - bi, sz = bi + sL/2;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy]) => {
+    const s = cyl(1.6, sL, M.standoff, 6); s.rotation.x = Math.PI/2; s.position.set(c.deck.x + sx*(c.deck.w/2 - 2.5), c.deck.y + sy*(c.deck.h/2 - 2.5), sz); standoffs.add(s);
+  });
+  addPart('stand', standoffs, [0,0,0], 0);
+
+  wiresGroup = new T3.Group(); dev.add(wiresGroup);
+  curDesign = c;
+  applyExplode(); applyMode();
+  O.tr = Math.max(w, h) * 2.9 + 70;
+}
+
+const WIRES = [
+  ['v3','xiao','3V3','oled','VCC'],
+  ['gnd','xiao','GND','oled','GND'], ['gnd','xiao','GND','enc','C'], ['gnd','xiao','GND','enc','S2'],
+  ['sda','xiao','D4','oled','SDA'], ['scl','xiao','D5','oled','SCL'],
+  ['a','xiao','D1','enc','A'], ['b','xiao','D10','enc','B'], ['sw','xiao','D0','enc','S1'],
+  ['bat','bat','+','xiao','BAT+'], ['gnd','bat','-','xiao','BAT-']
+];
+const WCOL = {v3:0xd33a2c, gnd:0x24272c, sda:0x2b6cd0, scl:0xe0a800, a:0x2c9a55, b:0x8a58d4, sw:0xe0661a, bat:0xd33a2c};
+const WNAME = {v3:'3V3 power', gnd:'Ground', sda:'I2C SDA (D4)', scl:'I2C SCL (D5)', a:'Knob A → D1', b:'Knob B → D10', sw:'Knob click → D0', bat:'Battery +'};
+const wireMats = {};
+function partObj(name){ const p = partsList.find(p => p.name === name); return p && p.obj; }
+function anchorWorld(partName, aName){
+  const o = partObj(partName); if (!o) return null;
+  let a = null; o.traverse(ch => { if (!a && ch.name === aName && ch.userData.n) a = ch; });
+  if (!a) return null;
+  const p = new T3.Vector3(); a.getWorldPosition(p);
+  const n = a.userData.n.clone().transformDirection(a.matrixWorld);
+  return {p, n};
+}
+function buildWires(){
+  if (!wiresGroup) return;
+  wiresGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+  while (wiresGroup.children.length) wiresGroup.remove(wiresGroup.children[0]);
+  dev.updateMatrixWorld(true);
+  WIRES.forEach((wd, i) => {
+    const A = anchorWorld(wd[1], wd[2]), B = anchorWorld(wd[3], wd[4]); if (!A || !B) return;
+    const a1 = A.p.clone().addScaledVector(A.n, 2.5), b1 = B.p.clone().addScaledVector(B.n, 2.5);
+    const mid = a1.clone().lerp(b1, .5); mid.x += ((i%5)-2)*0.7; mid.y += ((i%3)-1)*0.7;
+    const curve = new T3.CatmullRomCurve3([A.p, a1, mid, b1, B.p]);
+    if (!wireMats[wd[0]]) wireMats[wd[0]] = std(WCOL[wd[0]], .45);
+    const m = mesh(new T3.TubeGeometry(curve, 48, .42, 6, false), wireMats[wd[0]]);
+    m.userData.label = 'Wire · ' + WNAME[wd[0]];
+    wiresGroup.add(m);
+  });
+  wiresGroup.visible = state.wires;
+}
+function applyExplode(){
+  const e = state.explode;
+  partsList.forEach(p => { p.obj.position.copy(p.base).addScaledVector(p.dir, p.mag*e); });
+  buildWires();
+}
+function applyMode(){
+  const m = state.mode;
+  shellGroups.forEach(gp => { gp.visible = m !== 'none'; gp.traverse(o => { if (o.userData.edge) o.visible = m === 'clear'; }); });
+  if (standoffs) standoffs.visible = m === 'none';
+  shellMat.transparent = m === 'clear'; shellMat.opacity = m === 'clear' ? .16 : 1; shellMat.depthWrite = m !== 'clear'; shellMat.needsUpdate = true;
+}
+
+/* ---- scene ---- */
+function init3D(){
+  initMaterials();
+  renderer = new T3.WebGLRenderer({antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputEncoding = T3.sRGBEncoding;
+  renderer.setClearColor(0x000000, 0);
+  viewer.insertBefore(renderer.domElement, viewer.firstChild);
+  scene = new T3.Scene();
+  camera = new T3.PerspectiveCamera(30, 1, 1, 4000);
+  scene.add(new T3.HemisphereLight(0xffffff, 0x2a4038, .95));
+  const key = new T3.DirectionalLight(0xffffff, .85); key.position.set(70, 110, 140); scene.add(key);
+  const rim = new T3.DirectionalLight(0xcfe0ff, .5); rim.position.set(-120, -40, -100); scene.add(rim);
+  const fill = new T3.DirectionalLight(0xffffff, .25); fill.position.set(-80, 40, 60); scene.add(fill);
+  oledTex = new T3.CanvasTexture(OUT); oledTex.magFilter = T3.NearestFilter; oledTex.minFilter = T3.LinearFilter; oledTex.encoding = T3.sRGBEncoding;
+  dev = new T3.Group(); scene.add(dev);
+  const resize = () => { const r = viewer.getBoundingClientRect(); if (!r.width) return; renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); };
+  new ResizeObserver(resize).observe(viewer); resize();
+
+  // orbit + picking
+  const cv = renderer.domElement, ray = new T3.Raycaster(), ndc = new T3.Vector2(), tip = $('#partTip');
+  let dr = null;
+  const pick = (cx, cy) => {
+    const r = cv.getBoundingClientRect(); ndc.set(((cx-r.left)/r.width)*2-1, -((cy-r.top)/r.height)*2+1);
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects(dev.children, true);
+    for (const h of hits){
+      let o = h.object, vis = true, label = null, shell = false;
+      while (o && o !== dev){ if (!o.visible) vis = false; if (!label && o.userData.label) label = o.userData.label; if (o.userData.shell) shell = true; o = o.parent; }
+      if (!vis || h.object.userData.edge) continue;
+      if (shell && state.mode === 'clear') continue;
+      if (label){ tip.textContent = label; return; }
+    }
+    tip.textContent = 'Hover or tap a part to name it';
+  };
+  cv.addEventListener('pointerdown', e => { dr = {x:e.clientX, y:e.clientY, sx:e.clientX, sy:e.clientY, touch:e.pointerType === 'touch'}; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    if (dr){
+      const dx = e.clientX - dr.x, dy = e.clientY - dr.y; dr.x = e.clientX; dr.y = e.clientY;
+      O.tt -= dx*0.009; O.theta = O.tt;
+      if (!dr.touch){ O.tp = clamp(O.tp - dy*0.009, .12, Math.PI-.12); O.phi = O.tp; }
+    } else if (e.pointerType === 'mouse') pick(e.clientX, e.clientY);
+  });
+  const up = e => { if (dr && Math.hypot(e.clientX-dr.sx, e.clientY-dr.sy) < 5) pick(e.clientX, e.clientY); dr = null; };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', () => dr = null);
+  cv.addEventListener('pointerleave', () => { if (!dr) tip.textContent = 'Hover or tap a part to name it'; });
+
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.view;
+    const P = {angle:[.62,1.16], front:[0,Math.PI/2], side:[Math.PI/2,Math.PI/2], top:[0,.18], back:[Math.PI,Math.PI/2]}[v];
+    const twoPi = Math.PI*2; let tt = P[0]; while (tt - O.theta > Math.PI) tt -= twoPi; while (tt - O.theta < -Math.PI) tt += twoPi;
+    O.tt = tt; O.tp = P[1];
+  }));
+  document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => { O.zoom = clamp(O.zoom * (b.dataset.zoom === '1' ? .82 : 1.22), .45, 2.2); }));
+}
+
+/* ---- controls ---- */
+function setDesign(id){
+  state.design = id; save();
+  const c = designById(id);
+  document.querySelectorAll('#designSeg button, #cards .card').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+  $('#ovName').textContent = c.name; $('#ovDims').textContent = dimsText(c);
+  renderDetail(c);
+  if (renderer){ buildDevice(c); knobTarget3d = 0; }
+}
+function setMode(m){ state.mode = m; save(); document.querySelectorAll('#modeSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m))); if (renderer) applyMode(); }
+document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+$('#explode').addEventListener('input', e => { state.explode = e.target.value/100; if (renderer) applyExplode(); });
+$('#wires').addEventListener('change', e => { state.wires = e.target.checked; if (wiresGroup) wiresGroup.visible = state.wires; });
+const swl = $('#swatches');
+FILAMENTS.forEach(f => {
+  const b = document.createElement('button'); b.className = 'swatch'; b.style.background = f.hex; b.title = f.name; b.setAttribute('aria-label', f.name); b.dataset.id = f.id; b.setAttribute('aria-pressed','false');
+  b.addEventListener('click', () => setFilament(f.id)); swl.appendChild(b);
+});
+function setFilament(id){
+  state.filament = id; save();
+  const f = FILAMENTS.find(x => x.id === id) || FILAMENTS[0];
+  swl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === f.id)));
+  if (shellMat) shellMat.color.set(f.hex);
+}
+
+/* ---- main loop ---- */
+function frame(now){
+  simFrame(now);
+  if (renderer){
+    oledTex.needsUpdate = true;
+    const k = .14;
+    O.theta += (O.tt - O.theta)*k; O.phi += (O.tp - O.phi)*k;
+    const targetR = O.tr * O.zoom * (1 + state.explode*0.55);
+    O.r += (targetR - O.r)*k;
+    const sp = Math.sin(O.phi);
+    camera.position.set(O.r*sp*Math.sin(O.theta), O.r*Math.cos(O.phi), O.r*sp*Math.cos(O.theta));
+    camera.lookAt(0, 0, 0);
+    if (knobPivot) knobPivot.rotation.y += (knobTarget3d - knobPivot.rotation.y)*.3;
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+}
+
+if (T3){ try { init3D(); } catch(e){ renderer = null; console.error(e); } }
+setFilament(state.filament);
+setMode(state.mode);
+setDesign(state.design);
+if (renderer) O.r = O.tr;
+setKnobVisual();
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

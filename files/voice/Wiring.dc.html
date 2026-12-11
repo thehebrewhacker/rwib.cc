@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wiring and firmware</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B8441A}a:hover{color:#8A2E1A}
+td,th{padding:7px 10px;text-align:left;border-bottom:1px solid #E3E7EB;vertical-align:top}
+th{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.08em;color:#4A5563;font-weight:600}
+</style>
+</helmet>
+<div style="width: 1160px; height: 1000px; box-sizing: border-box; padding: 52px 64px; background: #F2F4F6; color: #16202A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #B8441A; font-weight: 600">ESP32-S3 SUPER MINI · STARTING PLAN</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 42px; line-height: 1.05; font-weight: 700">Wiring + firmware</h1>
+</header>
+
+<div style="display: flex; gap: 28px; align-items: flex-start">
+
+<div style="flex: 1.15; min-width: 0; background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 14px">
+<table style="border-collapse: collapse; width: 100%; font-size: 13px; color: #2C3744">
+<thead><tr><th>PART</th><th>PIN</th><th>GOES TO</th><th>NOTE</th></tr></thead>
+<tbody>
+<tr><td style="font-weight: 600">OLED 0.96″</td><td>VCC · GND</td><td style="font-family: 'JetBrains Mono', monospace">3V3 · GND</td><td>SSD1306, I²C</td></tr>
+<tr><td></td><td>SDA</td><td style="font-family: 'JetBrains Mono', monospace">GPIO 8</td><td></td></tr>
+<tr><td></td><td>SCL</td><td style="font-family: 'JetBrains Mono', monospace">GPIO 9</td><td></td></tr>
+<tr><td style="font-weight: 600">INMP441 mic</td><td>VDD · GND</td><td style="font-family: 'JetBrains Mono', monospace">3V3 · GND</td><td></td></tr>
+<tr><td></td><td>L/R</td><td style="font-family: 'JetBrains Mono', monospace">GND</td><td>selects the left channel</td></tr>
+<tr><td></td><td>SCK</td><td style="font-family: 'JetBrains Mono', monospace">GPIO 4</td><td>I²S bit clock</td></tr>
+<tr><td></td><td>WS</td><td style="font-family: 'JetBrains Mono', monospace">GPIO 5</td><td>I²S word select</td></tr>
+<tr><td></td><td>SD</td><td style="font-family: 'JetBrains Mono', monospace">GPIO 6</td><td>I²S data in</td></tr>
+<tr><td style="font-weight: 600">Talk button</td><td>leg 1 · leg 2</td><td style="font-family: 'JetBrains Mono', monospace">GPIO 7 · GND</td><td>internal pull-up; it can wake the chip from sleep</td></tr>
+<tr><td style="font-weight: 600">Encoder (Pager)</td><td>A · B · C</td><td style="font-family: 'JetBrains Mono', monospace">GPIO 10 · 11 · GND</td><td>the press switch goes to GPIO 7 in place of the button</td></tr>
+<tr><td style="font-weight: 600">Battery gauge</td><td>BAT+ → 100k → · → 100k → GND</td><td style="font-family: 'JetBrains Mono', monospace">GPIO 2</td><td>the midpoint goes to the ADC</td></tr>
+<tr><td style="font-weight: 600">LiPo 1100 mAh</td><td>+ · −</td><td style="font-family: 'JetBrains Mono', monospace">TP4056 B+ · B−</td><td>use the version with protection</td></tr>
+<tr><td style="font-weight: 600">TP4056</td><td>OUT+</td><td style="font-family: 'JetBrains Mono', monospace">switch → 5V</td><td>through the slide switch</td></tr>
+<tr><td></td><td>OUT−</td><td style="font-family: 'JetBrains Mono', monospace">GND</td><td></td></tr>
+</tbody>
+</table>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #6B4A0A; background: #FBF1DC; border-radius: 10px; padding: 12px 14px">Check these pins against your Super Mini's pinout before you solder. Stay off GPIO 0, 3, 45, and 46 (strapping pins) and GPIO 19 and 20 (USB).</p>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<div style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600">Firmware pieces</h2>
+<ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.55; color: #2C3744; display: flex; flex-direction: column; gap: 5px">
+<li><strong>Audio:</strong> an I²S driver reads the INMP441 at 16 kHz.</li>
+<li><strong>Words:</strong> ESP-SR's MultiNet, with your ~36 words typed in as commands. Every word it recognizes adds a token.</li>
+<li><strong>Parse:</strong> the tokens get turned into an expression (“ex squared plus three ex” → x^2+3*x) by a small shunting-yard parser.</li>
+<li><strong>Solve:</strong> the quadratic formula or factoring for exact answers, Newton's method for everything else, and the power rule for derivatives and integrals.</li>
+<li><strong>Draw:</strong> the U8g2 library handles text, steps, and a 128-point graph.</li>
+<li><strong>Sleep:</strong> it sleeps after 30 s idle and wakes on GPIO 7.</li>
+</ol>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #4A5563">Arduino's ESP32 core includes an ESP_SR library for the S3. ESP-IDF with esp-sr gives you full control.</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; font-weight: 600">Build order</h2>
+<ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.55; color: #2C3744; display: flex; flex-direction: column; gap: 4px">
+<li><strong>Breadboard the mic and ESP-SR, then test all 36 words.</strong> This is the make-or-break step.</li>
+<li>Add the OLED and show the words as they're heard.</li>
+<li>Get the parser and solver working over serial.</li>
+<li>Add the charger, switch, and battery gauge.</li>
+<li>Pick a body, cut the protoboard, and solder.</li>
+<li>3D print the case.</li>
+</ol>
+</div>
+
+<div style="background: #16202A; color: #FFFFFF; border-radius: 14px; padding: 18px 22px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #FFB48C; font-weight: 600">PARTS TO BUY</span>
+<ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6">
+<li>INMP441 I²S mic</li>
+<li>TP4056 USB-C charger with protection</li>
+<li>12 × 12 mm tactile button with a cap</li>
+<li>Small slide switch (SS12D00)</li>
+<li>2 × 100 kΩ resistors</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1160,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

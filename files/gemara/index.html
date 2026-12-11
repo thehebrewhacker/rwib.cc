@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lo Yachpor Chazara</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet study companion, clear and steady, for a bochur doing chazara.
+   IDEA: a bound volume of Shas: a deep binding band with gold stamping, white pages inside.
+   PICTURE: the working list of eleven dafim is the picture; each opens to its shiur or its explanation.
+   COLOUR and TYPE: binding maroon, gold accent, white page, dark ink; Frank Ruhl Libre titles, Assistant body.
+   LAYOUT: band header, then the daf list, a reader view that replaces it, then themes and numbers. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#15110f);--ink:light-dark(#1b1714,#efe9e2);--soft:light-dark(#5d5550,#b9aea6);
+  --bind:light-dark(#5e1a24,#3a1016);--bindInk:#f6efe6;--gold:light-dark(#a8832f,#d6b25e);
+  --card:light-dark(#faf7f4,#1f1916);--line:light-dark(#e6ddd5,#352c27);--done:light-dark(#2f6b3f,#7cc490)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Assistant,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+a{color:inherit}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+header.band{background:var(--bind);color:var(--bindInk);position:relative;overflow:hidden}
+header .rule{height:2px;background:var(--gold);width:120px;margin:14px 0 16px;opacity:.9}
+header h1{font-size:clamp(34px,6vw,50px)}
+header p{margin:0;max-width:60ch;color:#e9ddd2}
+header .heb{font-family:"Frank Ruhl Libre",serif;font-size:22px;color:var(--gold);margin-bottom:6px}
+.prog{margin-top:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{flex:1 1 220px;height:8px;background:rgba(255,255,255,.18);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.prog span{font-size:15px;color:#e9ddd2;white-space:nowrap}
+.list{display:grid;gap:12px}
+.daf{border:1px solid var(--line);background:var(--card);border-radius:14px}
+.daf>button.head{all:unset;box-sizing:border-box;display:grid;grid-template-columns:64px minmax(0,1fr) 28px;gap:14px;align-items:center;width:100%;padding:14px 16px;cursor:pointer;border-radius:14px}
+.daf>button.head:focus-visible,.btn:focus-visible,.chk:focus-visible,.nav button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:30px;color:var(--bind);text-align:center;line-height:1}
+:root[data-theme=dark] .num{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .num{color:var(--gold)}}
+.num small{display:block;font:600 12px Assistant,sans-serif;color:var(--soft);margin-top:4px}
+.sum{font-size:16px;color:var(--soft)}
+.sum b{color:var(--ink);font-weight:600;display:block;font-size:17px}
+.chev{width:22px;height:22px;transition:transform .2s;color:var(--soft)}
+.daf.open .chev{transform:rotate(180deg)}
+.daf.isdone .num::after{content:"✓";display:block;font:700 14px Assistant,sans-serif;color:var(--done);margin-top:2px}
+.panel{display:none;padding:0 16px 16px 94px}
+.daf.open .panel{display:block}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:11px;font:600 16px Assistant,sans-serif;text-decoration:none;cursor:pointer;border:1.5px solid var(--bind);background:var(--bind);color:var(--bindInk)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 6px;font-size:15px;color:var(--soft);cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--done)}
+#reader{display:none}
+body.reading #reader{display:block}body.reading #home{display:none}
+.rtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.rtitle h2{font-size:clamp(32px,5vw,44px)}
+.rtitle p{margin:6px 0 0;color:var(--soft)}
+.step{border-left:3px solid var(--gold);padding:2px 0 2px 16px;margin:0 0 20px}
+.step h3{font-size:21px;margin-bottom:6px}
+.step p{margin:0 0 8px}
+.mishna{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--bind);border-radius:0 12px 12px 0}
+.mishna{padding:12px 16px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:28px;flex-wrap:wrap}
+.nav button{min-height:46px}
+h2.sec{font-size:clamp(26px,4vw,34px);margin-bottom:14px}
+ol.themes{padding-left:22px;margin:0}ol.themes li{margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+td,th{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td:first-child{white-space:nowrap;font-weight:700}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+.sep{border-top:1px solid var(--line)}
+@media(max-width:600px){
+  .daf>button.head{grid-template-columns:48px minmax(0,1fr) 22px;gap:10px;padding:12px}
+  .num{font-size:26px}.panel{padding:0 12px 14px}
+  .btn{flex:1 1 100%}
+  table{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div class="heb">פרק לא יחפור</div>
+  <h1>Lo Yachpor chazara</h1>
+  <div class="rule"></div>
+  <p>Bava Basra, perek 2, daf 17a to 27b. Tap a daf to watch its Quick Daf with Rabbi Zecharia Resnik or read the whole daf explained.</p>
+  <div class="prog"><div class="bar"><i id="barFill"></i></div><span id="progText">0 of 11 dafim reviewed</span></div>
+</div></header>
+
+<main>
+<div id="home">
+  <section class="band"><div class="wrap"><div class="list" id="list"></div>
+  <p class="note">Each Quick Daf link was checked and opens the right daf on OU Torah. The explanations follow the Gemara's flow in plain English; learn it inside for the exact lashon. Your checkmarks are saved only in this browser.</p></div></section>
+  <section class="band sep"><div class="wrap">
+    <h2 class="sec">Big themes of the perek</h2>
+    <ol class="themes">
+      <li><b>Who distances:</b> the Rabbanan put it on the mazik, even if he acted properly. Rabbi Yossi says each may use his own land, unless it's "giri dileh", his own arrows hitting directly (18, 25, 26).</li>
+      <li><b>Gerama:</b> indirect damage is still assur, like the ladder near the dovecote and the crows on Rav Yosef's palms (22, 23).</li>
+      <li><b>No chazakah on damage:</b> you can't claim a right to keep hurting a neighbor; smoke and a beis hakisei never become allowed (23).</li>
+      <li><b>Who came first, and who pays:</b> city vs. tree, bor vs. tree, and what happens in a safek (24, 25).</li>
+      <li><b>Neighbors and business:</b> noise in a chatzer, hasagas gvul, and why teachers are the exception (20 to 22).</li>
+      <li><b>Rov vs. karov:</b> following the majority or the nearest, built on the dovecote chick (23, 24).</li>
+      <li><b>The city and the community:</b> schools, the city's beauty, keeping graves and tanneries away (21, 24, 25).</li>
+    </ol>
+  </div></section>
+  <section class="band sep"><div class="wrap">
+    <h2 class="sec">Numbers to know</h2>
+    <table class="stack">
+      <thead><tr><th>Shiur</th><th>What it applies to</th></tr></thead>
+      <tbody>
+        <tr><td>3 tefachim</td><td>Bor, gefes, salt, lime, stones, seeds, plow, urine and the lower millstone from a wall; cutting roots</td></tr>
+        <tr><td>4 tefachim</td><td>Upper millstone and the oven's rim from a wall</td></tr>
+        <tr><td>4 amos</td><td>New wall from a wall or window; ladder from a dovecote; space above an oven; tree from a neighbor's field</td></tr>
+        <tr><td>16 amos</td><td>How far a tree's roots draw from the ground</td></tr>
+        <tr><td>25 amos</td><td>Tree from the city or from a bor (carob and sycamore 50)</td></tr>
+        <tr><td>50 amos</td><td>Dovecote, permanent goren, carcasses, graves and tanneries from the city; a chick within 50 amos of a dovecote</td></tr>
+      </tbody>
+    </table>
+  </div></section>
+</div>
+
+<section id="reader" class="band"><div class="wrap">
+  <div class="rtop">
+    <button class="btn ghost" id="back" type="button">← All dafim</button>
+    <a class="btn" id="rWatch" href="#" target="_blank" rel="noopener">Watch the Quick Daf</a>
+  </div>
+  <div class="rtitle"><h2 id="rTitle"></h2><p id="rSub"></p></div>
+  <div id="rBody" style="margin-top:22px"></div>
+  <label class="chk"><input type="checkbox" id="rDone"> I reviewed this daf</label>
+  <div class="nav"><button class="btn ghost" id="prev" type="button"></button><button class="btn ghost" id="next" type="button"></button></div>
+</div></section>
+</main>
+
+<script>
+{
+const Q='https://outorah.org/p/';
+const D=[
+{d:17,q:'198249',t:'The Mishna of Lo Yachpor',s:'Avos and Olam Haba; a bor 3 tefachim from the neighbor; Abaye vs. Rava on digging at the edge',ex:[
+['Finishing perek 1\'s aggadah',`<p>Three tasted Olam Haba in this world: Avraham, Yitzchak and Yaakov, learned from "bakol", "mikol" and "kol" in their berachos. The yetzer hara had no power over those same three; some add Dovid.</p><p>Six the Malach Hamaves didn't rule over: the Avos, Moshe, Aharon and Miriam, who died "al pi Hashem", with a kiss. It isn't said openly about Miriam out of respect. Seven that worms didn't rule over: those six plus Binyamin (some add Dovid). Four died only because of the nachash's advice: Binyamin, Amram, Yishai and Kilav.</p>`],
+['The Mishna',`<div class="mishna"><p>A person may not dig a bor near his friend's bor, nor a ditch, cave, water channel or launderer's pool, unless he keeps it 3 tefachim from his friend's wall and plasters it with sid (lime).</p><p>Gefes (olive pulp), manure, salt, lime and stones are kept 3 tefachim from a friend's wall, or the wall is plastered. Seeds, a plow and urine are kept 3 tefachim from the wall.</p><p>A millstone: 3 tefachim from the lower stone, which is 4 from the upper. An oven: 3 tefachim from its base, which is 4 from its rim.</p></div>`],
+['Why "bor" at the start and "kosel" at the end?',`<p>The Mishna opens with his friend's <i>bor</i> but measures from his friend's <i>wall</i>. Abaye (some say Rav Yehuda) explains: it means the wall of the friend's bor.</p><p>Then why not just say "bor"? To teach that a bor's wall is 3 tefachim thick. That matters for someone who sells "a bor and its walls".</p>`],
+['Digging near the edge of your own field',`<p><b>First version.</b> If the neighbor's field is set aside for pits, everyone agrees you can't dig at the edge. If it isn't, Abaye says you may. Rava says no: the neighbor can say "Just as you dug, I may want to dig here too, and your pit will ruin mine."</p><p><b>Second version.</b> If the field isn't set aside for pits, everyone agrees you may. If it is, Abaye permits even according to the Rabbanan of the tree-and-bor Mishna (25b), because there the bor already exists and here it doesn't yet. Rava forbids even according to Rabbi Yossi, because every strike of the hoe loosens the neighbor's ground. That is direct damage.</p>`],
+['Testing the two sides',`<p>The Mishna sounds like the rule applies only when a bor already exists. Each side answers: Rava says "the wall of his bor" shows the Mishna requires distance anyway. Abaye says the Mishna is about two neighbors digging at the same time.</p><p>A baraisa: in crumbly ground, each neighbor digs 3 tefachim from the border and plasters. The Gemara answers that crumbly ground is different. The one who asked thought the baraisa meant all ground, and mentioned crumbly ground only to teach that even there 3 tefachim is enough.</p>`]
+]},
+{d:18,q:'198325',t:'Mazik or nizak?',s:'What each item in the Mishna does to a wall; who has to move away; Rabbi Yossi and the mustard next to the bees',ex:[
+['Going through the Mishna',`<p>The Gemara tests Rava (first version) from each part of the Mishna. "Salt, lime and stones from the wall" sounds like without a wall you could put them right at the edge. No: the Mishna is teaching that these damage a wall (by heat).</p><p>The same answer comes for each part: seeds, plow and urine teach that dampness hurts a wall; the millstone teaches that shaking hurts a wall; the oven teaches that heat hurts a wall.</p>`],
+['Proofs from other Mishnayos in the perek',`<p><b>Bakery under a storeroom (20b).</b> It sounds like with no storeroom you may. Answer: a person's own living space is different. A baraisa says a cowshed that was there before the storeroom is allowed.</p><p><b>Tree 4 amos from a field (26a).</b> A baraisa says the 4 amos are for working the vineyard, which sounds like roots aren't a worry. Answer: a rock separates the fields. The fence clause supports this. The root-cutting clause is where there's no rock.</p><p><b>Tree 25 amos from a bor (25b).</b> Answer: it teaches that roots reach 25 amos. How can "the tree came first" ever happen? Rav Pappa: someone bought part of a field.</p><p><b>Flax water, leeks, mustard (25a).</b> Answer: the Mishna teaches these harm each other. Rabbi Yossi permits the mustard next to the bees.</p>`],
+['The mazik must distance',`<p>If the case is a buyer who did nothing wrong, why do the Rabbanan make him move? Ravina: the Rabbanan hold the mazik must distance himself, even if he acted properly.</p><p>Why does Rabbi Yossi argue only on mustard? He agrees the mazik must distance, but says mustard and bees damage each other. The Rabbanan answer that bees don't hurt mustard: a seed they won't find, and a leaf grows back.</p>`],
+['What does Rabbi Yossi really hold?',`<p>In 25b Rabbi Yossi says "this one digs in his own and this one plants in his own", so the nizak must protect himself. The Gemara concludes that is his real view. Here he was arguing according to the Rabbanan: "Even by your view, mustard and bees are different, since each damages the other."</p>`]
+]},
+{d:19,q:'198457',t:'Moisture, heat and walls',s:'Launderer\'s pool; "and plaster" or "or plaster"; stones vs. sand; seeds and urine near a wall; Shmuel\'s wafer',ex:[
+['The launderer\'s pool',`<p>The Mishna says 3 tefachim; a baraisa says 4 amos. Rav Nachman in the name of Rabba bar Avuh: 3 tefachim is for a pool where clothes soak; 4 amos is for a pool where they're washed and splashed.</p>`],
+['"And plaster" or "or plaster"?',`<p>Must you keep 3 tefachim <i>and</i> plaster, or is plaster a replacement for distance? An attempted proof from the Mishna's structure is pushed off, since the cases differ in their damage (moisture vs. heat).</p><p>Rabbi Yehuda's baraisa: in crumbly rock, each neighbor keeps 3 tefachim and plasters. Plaster is needed even in hard rock; crumbly rock is mentioned so you don't think it needs more distance.</p>`],
+['Stones here, sand by Shabbos',`<p>Gefes, manure, salt, lime and stones give off heat. Why does this Mishna list stones and not sand, while the Mishna of hatmanah on Shabbos lists sand and not stones?</p><p>Rav Yosef: people don't wrap pots in stones. Abaye objects (fleece is listed though people don't use it) and says each Mishna teaches about the other. Rava: stones scratch the pot, so no one uses them for hatmanah; sand cools cold things and warms hot things, so it doesn't hurt a wall. Rabbi Oshaya's baraisa that lists sand means damp sand, and the Mishna already covers dampness with the water channel and the pool.</p>`],
+['Seeds, plow, urine',`<p>Why list seeds if plowing is listed? For one-handed sowing with no plowing. Why the plow? For plowing around trees. Why not learn it from the water channel? In Eretz Yisrael fields drink rain, so channels weren't needed.</p><p>Do roots spread sideways? Rabbi Chagga in the name of Rabbi Yossi: no, but seeds loosen the soil and lift loose dirt, which weakens the wall's base.</p><p>Rabba bar bar Chana says you may urinate by a neighbor's wall (from "mashtin b'kir"). A baraisa refutes him: 3 tefachim from a brick wall, 1 from a stone wall, a hard rock is fine. The pasuk is about a dog.</p>`],
+['Side sugya: Shmuel\'s wafer',`<p>Rav Tovi bar Kisna in the name of Shmuel: a wafer in a window doesn't make the window smaller for tumah, since animals can eat it (and it was kneaded in fruit juice, so it can't become tamei). From Ohalos, a basket of straw or a barrel of figs in a window does count; the Gemara answers that the straw is rotten, thorny or wet, and the figs are wormy.</p>`]
+]},
+{d:20,q:'198494',t:'Windows, ovens and storerooms',s:'What fills a window for tumah; millstone noise; the oven Mishna; no bakery under a storeroom; a store in a shared chatzer',ex:[
+['What fills a window',`<p>The barrel in the window either faces inward or is metal. A Tosefta lists things that make a window smaller for tumah: grass, rags, a hanging limb, a bird, a gentile sitting there, an eight-month baby, salt, a clay vessel and a sefer Torah. Snow, hail, ice and water don't.</p><p>For each one the Gemara asks "but it's useful, so it will be moved!" and answers: poisonous grass; stiff rags like sackcloth; a tied, non-kosher, skinny animal; a bony bird that scratches; a leper or the king's prisoner; a baby on Shabbos, which is muktzah; bitter salt mixed with thorns on a shard too small to matter; a dirty cracked vessel; a worn-out sefer Torah left there for genizah.</p><p>Rav: a barrier can be made of anything except salt and fat. Shmuel: even salt. Rav Pappa: hard Sedom salt is like stone; granular salt isn't.</p>`],
+['Millstone and oven',`<p>Why distance a millstone, because it shakes the wall? A baraisa gives the same measure for a donkey mill, which doesn't shake, so the reason is noise. The oven's base is 3 tefachim and its rim 4, so the base is a tefach wider (Abaye); that matters when buying and selling ovens.</p>`],
+['Mishna: oven in a house; shops under a storeroom',`<div class="mishna"><p>An oven in a house needs 4 amos of space above it. In an upper floor it needs plaster under it 3 tefachim thick (1 for a stove). Rabbi Shimon: these measures only free you from paying if damage happens anyway.</p><p>No bakery or dye shop under a friend's storeroom, and no cowshed. Under wine they allowed a bakery or dye shop, but not a cowshed.</p></div><p>Abaye asks what makes a room count as a storeroom (cleaned, windows made, an upper room built) and it stays unresolved. Rav Yosef: our wine spoils from even candle smoke. Rav Sheshet: alfalfa is like a cowshed.</p>`],
+['Mishna: a store in a shared chatzer',`<div class="mishna"><p>A neighbor can protest a store in the chatzer: "I can't sleep from people coming in and out." But someone who makes things at home and sells them in the market can't be stopped, not for the hammer, the mill, or the children.</p></div><p>Abaye says "the children" means another chatzer; Rava asks why it doesn't say so. The answer comes on the next daf: schoolchildren.</p>`]
+]},
+{d:21,q:'198675',t:'Yehoshua ben Gamla and competition',s:'Schools in every town; 25 kids a class; precise vs. broad teacher; Yoav\'s mistake; a rival mill in the alley',ex:[
+['Yehoshua ben Gamla',`<p>Rav: Yehoshua ben Gamla is remembered for good; without him Torah would have been forgotten. First fathers taught their sons, and orphans didn't learn. Then teachers were put in Yerushalayim ("ki miTziyon teitzei Torah"), then one city per region for boys of 16 or 17, who would rebel and leave when a rebbi got angry. So he set teachers in every town, starting at 6 or 7. That's why neighbors can't stop a children's teacher in a chatzer.</p><p>Rav to Rav Shmuel bar Sheilas: don't take students under 6; after that, fill them with Torah; hit only lightly, with a shoe strap.</p>`],
+['But a baraisa lets neighbors protest a teacher',`<p>That's gentile children, where there's no mitzvah. A baraisa about not renting to a scribe means a town scribe who writes documents and draws crowds.</p>`],
+['How to run a cheder',`<p>Rava: don't bring children from town to town, but between shuls is fine; not across a river unless there's a sturdy bridge. Up to 25 children per teacher; at 50, two teachers; at 40, an assistant paid by the town.</p><p>Rava: don't replace a teacher with one who covers more, since he may get lazy. Rav Dimi of Neharda'a: the opposite, he'll try harder, since "kinas sofrim tarbeh chochmah".</p><p>Rava: hire the one who covers more even if less exact, since mistakes fix themselves. Rav Dimi: hire the exact one, since a mistake once learned stays. Proof: Yoav killed only the males of Amalek because his rebbi taught him "zachar" instead of "zecher".</p><p>Rava: a teacher, tree planter, butcher, bloodletter and town scribe are "forewarned" and can be fired at once, because their mistakes can't be undone.</p>`],
+['Hasagas gvul',`<p>Rav Huna: someone with a mill in an alley can stop a neighbor from opening another: "You're cutting off my livelihood." Not proven from fish nets (fish scout ahead), nor from Rabbi Yehuda's ban on giving kids nuts to draw customers.</p><p>A baraisa lets anyone open a shop or bathhouse next to another. Another baraisa says alley residents can block a tailor, tanner or teacher, but not an existing neighbor; Rabban Shimon ben Gamliel says even him. Rav Huna holds like Rabban Shimon ben Gamliel.</p><p>Rav Huna brei d'Rav Yehoshua: a townsman can block an outsider, unless the outsider pays the town's taxes; one alley resident can't block another; from another alley is teiku. Rav Yosef: teachers can never be blocked, since Ezra set teacher beside teacher.</p>`]
+]},
+{d:22,q:'198730',t:'Peddlers, walls and ladders',s:'Kinas sofrim; Ezra\'s perfume peddlers; Rav Adda bar Abba; walls 4 amos from walls and windows; ladder and dovecote',ex:[
+['Kinas sofrim tarbeh chochmah',`<p>That answers the worry that teachers would get lazy. Rav Huna brei d'Rav Yehoshua agrees perfume peddlers can't be blocked, since Ezra set them traveling so women would have cosmetics. That's only traveling; a peddler opening a shop can be blocked, unless he's a talmid chacham. Rava let two talmidei chachamim open shops so traveling wouldn't pull them from learning.</p><p>Ravina: basket sellers from outside may sell on market days, in the market only. Rav Kahana: wool sellers in Pum Nahara may be blocked, but may sell enough to live until they collect their debts.</p>`],
+['Rav Dimi\'s figs',`<p>Rav Dimi brought figs to sell. The Reish Galusa told Rava to check whether he was a talmid chacham so the market could be held for him. Rava sent Rav Adda bar Abba, who asked about an elephant that swallows a basket and passes it whole. Rav Dimi couldn't answer, Rav Adda mocked him, the market wasn't held, and the figs rotted. Rav Adda died soon after, and Rav Yosef, Rav Dimi, Abaye, Rava and Rav Nachman bar Yitzchak each said "I punished him."</p>`],
+['Mishna: walls and windows',`<div class="mishna"><p>Someone whose wall was near a friend's wall may not build another wall near it unless it's 4 amos away. And windows: 4 amos, whether above, below or across.</p></div><p>Rav Yehuda: it means someone coming to build near. Rava: a wall that was 4 amos away and fell; the space is so people walk there and pack the ground. Rav: only a garden wall; Rabbi Oshaya: a courtyard too. Rabbi Yossi bar Chanina: an old city vs. a new one.</p><p>Above, so he can't peek in; below, so he can't stand and look; across, so he won't darken the house.</p>`],
+['Mishna: ladder and dovecote',`<div class="mishna"><p>A wall 4 amos from a gutter, so a ladder can be set up. A ladder 4 amos from a friend's dovecote, so a mongoose can't jump in.</p></div><p>Isn't this against Rabbi Yossi, who lets each use his own? Rav Ashi: Rabbi Yossi agrees where it's "girav", his arrows. But this is only gerama! Rav Tovi bar Masna: gerama b'nizakin assur.</p>`]
+]},
+{d:23,q:'198738',t:'Dovecotes and rov vs. karov',s:'Rav Yosef\'s crows; no chazakah on damage; dovecote 50 amos from the city; the found chick; Rabbi Yirmiyah\'s question',ex:[
+['Rav Yosef\'s palms',`<p>Bloodletters worked under Rav Yosef's palms; crows came for the blood and damaged the dates. Rav Yosef told them to leave. Abaye: it's only gerama! Rav Yosef: Rav Tovi bar Masna said gerama is assur. Abaye: they have a chazakah on the spot! Rav Yosef: Rav Nachman in the name of Rabba bar Avuh said there's no chazakah on damage. Abaye: Rav Mari and Rav Zevid limited that to smoke and a beis hakisei. Rav Yosef: "For me, being sensitive, this is like smoke and a beis hakisei."</p>`],
+['Mishna: placing a dovecote',`<div class="mishna"><p>A dovecote is placed 50 amos from the city, and only where the owner has 50 amos of his own on every side. Rabbi Yehuda: room to sow four kor, a dove's flight. If he bought it with its spot, he keeps it there even with little land around it.</p></div><p>But traps must be 30 ris from a settled area! Abaye: doves fill up within 50 amos. Rav Yosef and Rava explain the larger distances (vineyards, many dovecotes).</p><p>Rav Pappa (or Rav Zevid): beis din claims for a buyer and an heir that the seller had a deal with the neighbors. Why not "no chazakah on damage"? Again: that is said of smoke and a beis hakisei.</p>`],
+['Mishna: a chick found near a dovecote',`<div class="mishna"><p>A chick found within 50 amos belongs to the dovecote's owner; farther, to the finder. Between two dovecotes, to the closer one; if exactly between, they split it.</p></div><p>Rabbi Chanina: when rov (majority) and karov (closeness) conflict, follow rov, though both are from the Torah. Rabbi Zeira: but by eglah arufah we measure the closest city! Answer: a city alone between mountains.</p><p>A chick that only hops doesn't hop past 50 amos (Rav Ukva bar Chama). Rabbi Yirmiyah asked: one foot inside 50 amos and one outside? For this he was put out of the beis medrash.</p>`]
+]},
+{d:24,q:'198796',t:'Rov, and trees near a city',s:'Blood in the corridor; nine kosher shops; the floating barrel; tree 25 amos from a city; the goren',ex:[
+['Rov over karov',`<p>Abaye proves rov beats karov from blood found in the corridor, which is assumed to come from the uterus though another chamber is closer. Rava: there rov and frequency are both on one side. Rava then brings Rabbi Chiya, who calls that blood definitely tamei, with kares and burning terumah, and learns three things: follow rov over karov; rov is d'Oraisa; and support for Rabbi Zeira.</p><p>Rabbi Zeira: nine kosher butchers and one not, meat found outside: follow rov even with the city gates locked. Rava retracted his earlier objection.</p>`],
+['Wine found in odd places',`<p>A barrel floating opposite a mostly Jewish town: Rav permits; Shmuel forbids, since it may have come from far. Both accept Rabbi Chanina; they argue on how far the river carries.</p><p>Ravina permits wine hidden in an orlah vineyard, since a thief wouldn't hide it where he stole it (grapes are different). Rava permits big jugs between vines, since most who pour into jugs are Jews; small jugs may be from travelers.</p>`],
+['Mishna: trees near a city',`<div class="mishna"><p>A tree is kept 25 amos from a city, a carob or sycamore 50. Abba Shaul: any non-fruit tree, 50. If the city came first, cut it with no payment; if the tree came first, cut it and the city pays; if unsure, cut it with no payment.</p></div><p>Ulla: the reason is the city's beauty. Why does the city pay here, while by the bor (25b) the owner of the bor pays? Rav Kahana: "a partners' pot is neither hot nor cold", so public money is slow to come. If unsure: here a certain tree would be cut anyway, so it's cut; whoever wants payment must prove his tree came first.</p>`],
+['Mishna: the goren',`<div class="mishna"><p>A permanent goren is kept 50 amos from the city, and only where the owner has 50 amos of his own around it. It is kept far enough from a friend's plants and plowed field not to damage them.</p></div><p>Abaye: the end is about a temporary goren. Rav Ashi: it's the reason for the 50 amos. A baraisa fits Rav Ashi.</p>`]
+]},
+{d:25,q:'198977',t:'The four winds and the tree near a bor',s:'Tanneries and graves 50 amos away; Rabbi Akiva and the west; face south for wisdom; tree 25 amos from a bor; giri dileh',ex:[
+['Mishna: carcasses, graves, tanneries',`<div class="mishna"><p>Carcasses, graves and a tannery are kept 50 amos from the city. A tannery only on the east side; Rabbi Akiva: any side but the west, at 50 amos. Flax water away from vegetables, leeks from onions, mustard from bees; Rabbi Yossi permits the mustard.</p></div><p>A baraisa: Rabbi Akiva bans the west because its wind is "tadir", constant. Rava asks: Rav said the north wind blows along with every wind, so north is the most constant! So "tadir" means the Shechinah is in the west (Rabbi Yehoshua ben Levi). Rabbi Oshaya and the yeshiva of Rabbi Yishmael: the Shechinah is everywhere. Rav Sheshet davened any way except east, because of the minim.</p>`],
+['The four winds and the shape of the world',`<p>Rav Yehuda on "ya'arof kamatar likchi": the west wind brings rain, the north wind lowers gold's price, the east wind rages, the south wind brings gentle showers. Rabbi Eliezer: the world is like an open porch, the north side open. Rabbi Yehoshua: like a tent, the north closed.</p><p>Rafram bar Pappa in the name of Rav Chisda: since the Churban, the south wind brings no rain, and rain no longer comes from Hashem's "good storehouse".</p><p>Rabbi Yitzchak: want wisdom, face south; wealth, face north (the Menorah was south, the Shulchan north). Rabbi Yehoshua ben Levi: always south, since wisdom brings wealth, but lean a bit west.</p>`],
+['Mishna: a tree near a bor',`<div class="mishna"><p>A tree is kept 25 amos from a bor, a carob or sycamore 50, whether above it or beside it. If the bor came first, cut the tree and the bor's owner pays. If the tree came first, don't cut it. If unsure, don't cut it. Rabbi Yossi: even if the bor came first, don't cut, since this one digs in his own and this one plants in his own.</p></div><p>A tree above the bor? Rabbi Chagga in the name of Rabbi Yossi: roots dig under and ruin the floor of the bor. Shmuel: the halacha is like Rabbi Yossi. Rav Ashi: Rabbi Yossi agrees for "giri dileh", his own arrows. Pappi Yona'a's mansion shook from sesame presses, so Rav Ashi made them move. How much shaking? Next daf.</p>`]
+]},
+{d:26,q:'198976',t:'Giri dileh and roots',s:'Enough shaking to rattle a lid; chaff in the wind; tree 4 amos from a field; cutting roots; the 16 amos line; Ulla on bikkurim',ex:[
+['How much shaking',`<p>Enough that a lid on a jug sitting on the wall rattles.</p><p>Flax chaff flew from bar Maryon's house and hurt people. Ravina: "giri dileh" is only when it goes by your own force, and here the wind carries it. Mar bar Rav Ashi: winnowing with the wind is a melachah on Shabbos! Mareimar agreed with him. The Gemara asks from a spark from a hammer, where the smith is liable: there he wants the spark to fly; here he doesn't care where the chaff goes.</p>`],
+['Mishna: a tree near a field',`<div class="mishna"><p>A tree or vine is kept 4 amos from a friend's field. If there's a fence, each may plant up to it. Roots going into a friend's field are cut 3 tefachim deep so they won't stop the plow. Digging a bor, ditch or cave, he cuts down as far as he needs, and the wood is his.</p></div><p>The 4 amos are for working the vineyard. Shmuel: in Bavel 2 amos are enough.</p>`],
+['Stories',`<p>Rava bar Rav Chanan's palms sat by Rav Yosef's vineyard, and birds from them hurt the vines. Rav Yosef: vines need more distance from trees. Rava bar Rav Chanan wouldn't cut them himself, since Rav said a palm giving a kav of dates may not be cut, and Rabbi Chanina's son died for cutting a fig tree early.</p><p>Rav Pappa saw Rav Huna brei d'Rav Yehoshua cutting roots deeper than 3 tefachim. Rav Huna: I'm digging bors and caves. Rav Pappa cited Rav Yehuda that a public path can't be ruined. After he left, Rav Huna said: that's within 16 amos, and I'm cutting past it.</p>`],
+['Whose wood? The 16 amos',`<p>Ya'akov of Hadyev asked Rav Chisda: does the wood belong to the tree's owner or the land's owner? Rav Chisda brings a Mishna in Me'ilah about roots in hekdesh land. Ravina: within 16 amos the roots go with the tree; past it, with the land.</p><p>Ulla: one who plants within 16 amos of the border is a thief, and brings no bikkurim from that tree. The Gemara starts checking his number against Mishnayos in Shevi'is about trees in a beis se'ah.</p>`]
+]},
+{d:27,q:'199082',t:'Branches over the field and road',s:'Ulla\'s 16 amos math; a tree half in Eretz Yisrael; Rabbi Yochanan on bikkurim; cutting branches; camel and rider. Hadran',ex:[
+['Ulla\'s math',`<p>The numbers don't quite match Ulla, so "he wasn't exact." But that leads to a chumra! Answer: roots spread in a circle, not a square. Even then half an amah is left over; he wasn't exact, and it's l'chumra.</p><p>Mishnayos in Bikkurim (buying a tree with its land, buying two or three trees) mean buying 16 amos of land. Rabbi Akiva's "any amount of land" is about wheat, which needs little ground.</p>`],
+['A tree half in Eretz Yisrael',`<p>Rebbi: its fruit is mixed (tevel and patur together). Rabban Shimon ben Gamliel: each part follows where it grows (breirah). The case is a rock splitting the roots up to the trunk; they argue whether the air mixes it.</p><p>The 25 amos for a bor show roots go farther than 16? Abaye: they reach farther, but only weaken the ground within 16. Rav Dimi: Rabbi Yochanan said a tree within 16 amos is stolen, no bikkurim. Ravin: Rabbi Yochanan said you do bring bikkurim, since Yehoshua divided the land on that condition.</p>`],
+['Mishna: branches over a neighbor\'s field',`<div class="mishna"><p>A tree leaning into a friend's field is cut as high as an ox-goad held over the plow. Carob and sycamore are cut straight up from the border, and so is every tree in an irrigated field. Abba Shaul: every non-fruit tree is cut straight up.</p></div><p>A baraisa shows Abba Shaul is on the first case. Rav Ashi: "every non-fruit tree" is exact.</p>`],
+['Mishna: branches over the road',`<div class="mishna"><p>A tree leaning into the public road is cut so a camel and its rider can pass. Rabbi Yehuda: a camel loaded with flax or bundles of branches. Rabbi Shimon: every branch is cut straight up, because of tumah.</p></div><p>Reish Lakish: the measure follows "how it is now", like Rabbi Eliezer on pits. Rabbi Yochanan: even the Rabbanan agree here, since you can see the branches grow and cut them. Which measure is bigger? The Rabbanan's, since a rider can bend under Rabbi Yehuda's. Rabbi Shimon's tumah is ohel, a branch over a dead body, not a crow dropping something. Hadran alach Lo Yachpor.</p>`]
+]}
+];
+const $=s=>document.querySelector(s);
+let done={};try{done=JSON.parse(localStorage.getItem('lyDone')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('lyDone',JSON.stringify(done))}catch(e){}};
+const chev='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function renderList(){
+  $('#list').innerHTML=D.map(x=>`<div class="daf${done[x.d]?' isdone':''}" id="card-${x.d}">
+    <button class="head" type="button" aria-expanded="false" aria-controls="p-${x.d}" data-d="${x.d}">
+      <div class="num">${x.d}<small>daf</small></div>
+      <div class="sum"><b>${x.t}</b>${x.s}</div>${chev}</button>
+    <div class="panel" id="p-${x.d}"><div class="acts">
+      <a class="btn" href="${Q+x.q}" target="_blank" rel="noopener">▶ Watch the Quick Daf</a>
+      <button class="btn ghost" type="button" data-read="${x.d}">Read it explained</button>
+      <label class="chk"><input type="checkbox" data-done="${x.d}"${done[x.d]?' checked':''}> Reviewed</label>
+    </div></div></div>`).join('');
+  prog();
+}
+function prog(){const n=D.filter(x=>done[x.d]).length;$('#barFill').style.width=(n/D.length*100)+'%';$('#progText').textContent=`${n} of ${D.length} dafim reviewed`;}
+function setDone(d,v){done[d]=v;if(!v)delete done[d];save();const c=$('#card-'+d);if(c){c.classList.toggle('isdone',!!v);const i=c.querySelector('[data-done]');if(i)i.checked=!!v}prog();}
+function openReader(d){
+  const i=D.findIndex(x=>x.d===d);if(i<0)return;const x=D[i];
+  $('#rTitle').textContent='Daf '+x.d+': '+x.t;
+  $('#rSub').textContent=x.s;
+  $('#rWatch').href=Q+x.q;
+  $('#rBody').innerHTML=x.ex.map(([h,b])=>`<div class="step"><h3>${h}</h3>${b}</div>`).join('');
+  $('#rDone').checked=!!done[x.d];$('#rDone').dataset.d=x.d;
+  const p=D[i-1],n=D[i+1];
+  $('#prev').hidden=!p;$('#next').hidden=!n;
+  if(p){$('#prev').textContent='← Daf '+p.d;$('#prev').dataset.d=p.d}
+  if(n){$('#next').textContent='Daf '+n.d+' →';$('#next').dataset.d=n.d}
+  document.body.classList.add('reading');window.scrollTo(0,0);
+}
+function closeReader(){document.body.classList.remove('reading');}
+function route(){const m=/^#daf-(\d+)$/.exec(location.hash);if(m)openReader(+m[1]);else closeReader();}
+renderList();
+$('#list').addEventListener('click',e=>{
+  const h=e.target.closest('button.head');
+  if(h){const c=h.parentElement,o=!c.classList.contains('open');c.classList.toggle('open',o);h.setAttribute('aria-expanded',o);return}
+  const r=e.target.closest('[data-read]');if(r){location.hash='daf-'+r.dataset.read;}
+});
+$('#list').addEventListener('change',e=>{const c=e.target.closest('[data-done]');if(c)setDone(+c.dataset.done,c.checked)});
+$('#rDone').addEventListener('change',e=>setDone(+e.target.dataset.d,e.target.checked));
+$('#back').addEventListener('click',()=>{const d=$('#rDone').dataset.d;history.pushState?location.hash='':0;closeReader();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}const c=$('#card-'+d);if(c){c.classList.add('open');c.querySelector('button.head').setAttribute('aria-expanded','true');c.scrollIntoView({block:'center'})}});
+$('#prev').addEventListener('click',e=>location.hash='daf-'+e.currentTarget.dataset.d);
+$('#next').addEventListener('click',e=>location.hash='daf-'+e.currentTarget.dataset.d);
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>

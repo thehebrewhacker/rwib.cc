@@ -1,0 +1,660 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pocket Audio Player</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one centered column. Player card on top, saved files listed below it. */
+:root {
+  --bg: #e8edeb;
+  --surface: #f6f9f8;
+  --fg: #14201c;
+  --muted: #5a6b65;
+  --line: #c6d1cc;
+  --track: #cbd6d1;
+  --accent: #17694f;
+  --accent-fg: #f2fbf7;
+  --danger: #a63a2b;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1614;
+    --surface: #162320;
+    --fg: #dbe8e3;
+    --muted: #8aa097;
+    --line: #263833;
+    --track: #2a3d37;
+    --accent: #5fd0a2;
+    --accent-fg: #08231a;
+    --danger: #ee8c7c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1614;
+  --surface: #162320;
+  --fg: #dbe8e3;
+  --muted: #8aa097;
+  --line: #263833;
+  --track: #2a3d37;
+  --accent: #5fd0a2;
+  --accent-fg: #08231a;
+  --danger: #ee8c7c;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.45 var(--font-body);
+  padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled, input:disabled { opacity: 0.4; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.wrap { max-width: 560px; margin-inline: auto; display: grid; gap: 20px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { margin: 0; font-size: 1.05rem; font-weight: 600; letter-spacing: 0.01em; }
+h2 { margin: 0; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+.btn {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-fg);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn.ghost:hover { background: var(--track); filter: none; }
+.filebtn { position: relative; overflow: hidden; display: inline-block; cursor: pointer; }
+.filebtn:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.fileinput { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+.note {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* Player */
+.player { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px 20px 20px; display: grid; gap: 18px; }
+.nowlabel { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.trackname { margin: 2px 0 0; font-size: 1.1rem; font-weight: 600; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.cur { font-size: clamp(2.4rem, 11vw, 3.2rem); font-weight: 500; line-height: 1; letter-spacing: -0.02em; }
+.sub { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 2px 12px; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; --p: 0%; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(to right, var(--accent) var(--p), var(--track) var(--p)); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
+input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--accent); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
+
+.transport { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 5vw, 26px); }
+.skip { width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--line); background: transparent; display: grid; place-items: center; }
+.skip:hover:not(:disabled) { background: var(--track); }
+.play { width: 84px; height: 84px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-fg); display: grid; place-items: center; }
+.play:hover:not(:disabled) { filter: brightness(1.08); }
+
+.speed { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+.speedhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; }
+.step { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: transparent; font-size: 1.2rem; line-height: 1; display: grid; place-items: center; }
+.step:hover:not(:disabled) { background: var(--track); }
+.speedval { min-width: 5.2ch; text-align: center; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 1.1rem; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 12px; font-family: var(--font-mono); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.chip:hover { background: var(--track); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+
+.empty-player { display: grid; gap: 10px; justify-items: start; }
+.empty-player p { margin: 0; color: var(--muted); max-width: 46ch; }
+.loaded { display: grid; gap: 18px; }
+.player[data-empty="true"] .loaded { display: none; }
+.player[data-empty="false"] .empty-player { display: none; }
+
+/* Library */
+.library { display: grid; gap: 10px; min-width: 0; }
+.libhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.libhead span { font-size: 0.8rem; color: var(--muted); }
+ul.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; display: flex; align-items: stretch; min-width: 0; }
+.item[aria-current="true"] { border-color: var(--accent); }
+.pick { flex: 1; min-width: 0; text-align: left; background: transparent; border: 0; padding: 12px 6px 12px 14px; display: grid; gap: 4px; border-radius: 14px 0 0 14px; }
+.pick:hover { background: color-mix(in srgb, var(--track) 45%, transparent); }
+.iname { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imeta { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; display: flex; flex-wrap: wrap; gap: 0 10px; }
+.imeta .now { color: var(--accent); font-weight: 600; }
+.ibar { height: 3px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.ibar i { display: block; height: 100%; width: 0; background: var(--accent); }
+.rm { background: transparent; border: 0; padding: 0 14px; font-size: 0.82rem; color: var(--muted); border-radius: 0 14px 14px 0; }
+.rm:hover { color: var(--fg); }
+.rm.armed { color: var(--danger); font-weight: 600; }
+.emptylib { border: 1px dashed var(--line); border-radius: 14px; padding: 16px; color: var(--muted); font-size: 0.92rem; }
+.emptylib p { margin: 0; max-width: 48ch; }
+
+.hint { font-size: 0.8rem; color: var(--muted); margin: 0; }
+
+.dropveil { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); z-index: 10; pointer-events: none; }
+body.dragging .dropveil { display: flex; }
+.dropveil div { border: 2px dashed var(--accent); border-radius: 20px; padding: 40px 28px; font-weight: 600; color: var(--accent); text-align: center; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <h1>Pocket Audio Player</h1>
+    <label class="btn filebtn">Add audio<input class="fileinput" id="file" type="file" multiple aria-label="Choose audio files"></label>
+  </div>
+
+  <div class="note" id="note" role="status" hidden></div>
+
+  <section class="player" id="player" data-empty="true" aria-label="Player">
+    <div class="empty-player">
+      <span class="nowlabel">Nothing loaded</span>
+      <p>Choose an MP3 to start listening. It is saved in this browser, so next time it opens right where you stopped.</p>
+      <label class="btn filebtn">Choose a file<input class="fileinput" id="file2" type="file" multiple aria-label="Choose audio files"></label>
+    </div>
+
+    <div class="loaded">
+      <div>
+        <span class="nowlabel">Now playing</span>
+        <p class="trackname" id="trackName"></p>
+      </div>
+
+      <div class="readout">
+        <span class="cur" id="cur">0:00</span>
+        <span class="sub"><span id="tot">of --:--</span><span id="left"></span></span>
+      </div>
+
+      <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek" disabled>
+
+      <div class="transport">
+        <button class="skip" id="back" type="button" aria-label="Back 10 seconds" disabled>
+          <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
+            <path d="M24 9a15 15 0 1 1-14.2 10.2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+            <path d="M24 3.5 16.5 9 24 14.5z" fill="currentColor"/>
+            <text x="24" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" font-family="ui-monospace, Menlo, monospace">10</text>
+          </svg>
+        </button>
+        <button class="play" id="play" type="button" aria-label="Play" disabled>
+          <svg id="iconPlay" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          <svg id="iconPause" viewBox="0 0 24 24" width="36" height="36" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>
+        </button>
+        <button class="skip" id="fwd" type="button" aria-label="Forward 10 seconds" disabled>
+          <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
+            <g transform="translate(48,0) scale(-1,1)">
+              <path d="M24 9a15 15 0 1 1-14.2 10.2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <path d="M24 3.5 16.5 9 24 14.5z" fill="currentColor"/>
+            </g>
+            <text x="24" y="30" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" font-family="ui-monospace, Menlo, monospace">10</text>
+          </svg>
+        </button>
+      </div>
+
+      <div class="speed">
+        <div class="speedhead">
+          <h2>Speed</h2>
+          <div class="stepper">
+            <button class="step" id="slower" type="button" aria-label="Slower by 0.05" disabled>&minus;</button>
+            <span class="speedval" id="speedVal" aria-live="polite">1.00&times;</span>
+            <button class="step" id="faster" type="button" aria-label="Faster by 0.05" disabled>+</button>
+          </div>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="library" aria-label="Saved files">
+    <div class="libhead">
+      <h2>Saved on this device</h2>
+      <span id="libCount"></span>
+    </div>
+    <ul class="list" id="list"></ul>
+    <p class="hint">Space plays or pauses. Left and right arrows move 10 seconds. Files stay in this browser until you remove them or clear site data.</p>
+  </section>
+</div>
+
+<div class="dropveil" aria-hidden="true"><div>Drop audio to add it</div></div>
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var audio = $("audio");
+  var db = null;
+  var library = [];
+  var sessionBlobs = new Map();
+  var currentId = null, objectUrl = null, lastSaved = 0, scrubbing = false;
+  var speed = 1, pendingSeek = 0, pendingPlay = false;
+  var pendingRemove = null, removeTimer = null, noteTimer = null;
+  var AUDIO_EXT = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|webm)$/i;
+  var PRESETS = [0.75, 1, 1.25, 1.5, 1.75, 2];
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function fmt(s) {
+    if (!isFinite(s) || s < 0) s = 0;
+    s = Math.floor(s);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+    return h ? h + ":" + pad(m) + ":" + pad(x) : m + ":" + pad(x);
+  }
+  function fmtSize(b) {
+    return b >= 1048576 ? (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+  }
+  function uid() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+    return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function stripExt(n) { return n.replace(/\.[^.]+$/, ""); }
+  function cur() { return library.find(function (r) { return r.id === currentId; }) || null; }
+
+  function note(msg) {
+    var el = $("note");
+    clearTimeout(noteTimer);
+    if (!msg) { el.hidden = true; return; }
+    el.textContent = msg;
+    el.hidden = false;
+    noteTimer = setTimeout(function () { el.hidden = true; }, 9000);
+  }
+
+  /* ---------- IndexedDB ---------- */
+  function openDB() {
+    return new Promise(function (res, rej) {
+      try {
+        var r = indexedDB.open("pocket-audio", 1);
+        r.onupgradeneeded = function () {
+          var d = r.result;
+          d.createObjectStore("tracks", { keyPath: "id" });
+          d.createObjectStore("blobs");
+          d.createObjectStore("kv");
+        };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { rej(r.error); };
+        r.onblocked = function () { rej(new Error("blocked")); };
+      } catch (e) { rej(e); }
+    });
+  }
+  function idb(stores, mode, fn) {
+    return new Promise(function (res, rej) {
+      if (!db) return rej(new Error("no db"));
+      var t, out;
+      try { t = db.transaction(stores, mode); } catch (e) { return rej(e); }
+      try { out = fn(t); } catch (e) { try { t.abort(); } catch (_) {} return rej(e); }
+      t.oncomplete = function () { res(out && "result" in out ? out.result : undefined); };
+      t.onerror = function () { rej(t.error); };
+      t.onabort = function () { rej(t.error || new Error("aborted")); };
+    });
+  }
+  function kvGet(k) {
+    return idb("kv", "readonly", function (t) { return t.objectStore("kv").get(k); }).catch(function () { return undefined; });
+  }
+  function kvSet(k, v) {
+    return idb("kv", "readwrite", function (t) { return t.objectStore("kv").put(v, k); }).catch(function () {});
+  }
+  function persistRow(row) {
+    if (!db || !row.saved) return;
+    idb("tracks", "readwrite", function (t) { return t.objectStore("tracks").put(row); }).catch(function () {});
+  }
+
+  /* ---------- Rendering ---------- */
+  function setEnabled(on) {
+    ["seek", "back", "play", "fwd", "slower", "faster"].forEach(function (id) { $(id).disabled = !on; });
+  }
+  function renderNow() {
+    var row = cur();
+    $("player").setAttribute("data-empty", row ? "false" : "true");
+    $("trackName").textContent = row ? stripExt(row.name) : "";
+    if (!row) setEnabled(false);
+    updatePlayBtn();
+  }
+  function updatePlayBtn() {
+    var playing = !audio.paused && !!currentId;
+    $("iconPlay").hidden = playing;
+    $("iconPause").hidden = !playing;
+    $("play").setAttribute("aria-label", playing ? "Pause" : "Play");
+  }
+  function updateTime() {
+    var d = audio.duration, c = audio.currentTime || 0;
+    var ok = isFinite(d) && d > 0;
+    $("cur").textContent = fmt(scrubbing && ok ? ($("seek").value / 1000) * d : c);
+    $("tot").textContent = "of " + (ok ? fmt(d) : "--:--");
+    $("left").textContent = ok ? "−" + fmt((d - c) / speed) + " left" : "";
+    if (!scrubbing) {
+      var v = ok ? (c / d) * 1000 : 0;
+      $("seek").value = v;
+      $("seek").style.setProperty("--p", (v / 10) + "%");
+    }
+  }
+  function updateSpeedUI() {
+    $("speedVal").innerHTML = speed.toFixed(2) + "&times;";
+    Array.prototype.forEach.call($("chips").children, function (b) {
+      b.setAttribute("aria-pressed", String(Math.abs(parseFloat(b.dataset.v) - speed) < 0.001));
+    });
+    updateTime();
+  }
+  function renderLibrary() {
+    var list = $("list");
+    list.textContent = "";
+    $("libCount").textContent = library.length ? library.length + (library.length === 1 ? " file" : " files") : "";
+    if (!library.length) {
+      var li = document.createElement("li");
+      li.className = "emptylib";
+      var p = document.createElement("p");
+      p.textContent = "No files yet. Anything you add shows up here with your place and speed saved.";
+      li.appendChild(p);
+      list.appendChild(li);
+      return;
+    }
+    library.forEach(function (row) {
+      var li = document.createElement("li");
+      li.className = "item";
+      li.dataset.id = row.id;
+      if (row.id === currentId) li.setAttribute("aria-current", "true");
+
+      var pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "pick";
+      var name = document.createElement("span");
+      name.className = "iname";
+      name.textContent = stripExt(row.name);
+      var meta = document.createElement("span");
+      meta.className = "imeta";
+      var bits = [];
+      if (row.id === currentId) bits.push(["Loaded", "now"]);
+      bits.push([fmtSize(row.size)]);
+      if (row.dur) bits.push([fmt(row.dur)]);
+      if (row.pos > 5) bits.push(["resume at " + fmt(row.pos)]);
+      if (!row.saved) bits.push(["not saved"]);
+      bits.forEach(function (b) {
+        var s = document.createElement("span");
+        if (b[1]) s.className = b[1];
+        s.textContent = b[0];
+        meta.appendChild(s);
+      });
+      var bar = document.createElement("span");
+      bar.className = "ibar";
+      var fill = document.createElement("i");
+      fill.style.width = (row.dur ? Math.min(100, (row.pos / row.dur) * 100) : 0) + "%";
+      bar.appendChild(fill);
+      pick.appendChild(name); pick.appendChild(meta); pick.appendChild(bar);
+      pick.addEventListener("click", function () {
+        if (row.id === currentId) togglePlay(); else loadTrack(row.id, true);
+      });
+
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "rm";
+      var armed = pendingRemove === row.id;
+      rm.textContent = armed ? "Remove?" : "Remove";
+      if (armed) rm.classList.add("armed");
+      rm.setAttribute("aria-label", "Remove " + stripExt(row.name));
+      rm.addEventListener("click", function () { onRemove(row); });
+
+      li.appendChild(pick); li.appendChild(rm);
+      list.appendChild(li);
+    });
+  }
+  function updateRowBar(row) {
+    var li = $("list").querySelector('[data-id="' + row.id + '"] .ibar i');
+    if (li) li.style.width = (row.dur ? Math.min(100, (row.pos / row.dur) * 100) : 0) + "%";
+  }
+
+  /* ---------- Playback ---------- */
+  async function loadTrack(id, autoplay) {
+    var row = library.find(function (r) { return r.id === id; });
+    if (!row) return;
+    var blob = sessionBlobs.get(id);
+    if (!blob && db) {
+      try { blob = await idb("blobs", "readonly", function (t) { return t.objectStore("blobs").get(id); }); } catch (e) {}
+    }
+    if (!blob) { note("Could not read “" + row.name + "” from storage."); return; }
+    saveProgress(true);
+    audio.pause();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = URL.createObjectURL(blob);
+    currentId = id;
+    pendingSeek = row.pos || 0;
+    pendingPlay = !!autoplay;
+    audio.src = objectUrl;
+    audio.defaultPlaybackRate = speed;
+    audio.playbackRate = speed;
+    audio.load();
+    kvSet("last", id);
+    setEnabled(false);
+    renderNow();
+    renderLibrary();
+    updateTime();
+    setMediaSession(row);
+  }
+  function unload() {
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    if (objectUrl) { URL.revokeObjectURL(objectUrl); objectUrl = null; }
+    currentId = null;
+    kvSet("last", "");
+    renderNow();
+    updateTime();
+  }
+  function togglePlay() {
+    if (!currentId) return;
+    if (audio.paused) { audio.play().catch(function () { note("Could not start playback."); }); }
+    else audio.pause();
+  }
+  function skip(delta) {
+    if (!currentId) return;
+    var d = audio.duration;
+    var t = (audio.currentTime || 0) + delta;
+    if (isFinite(d)) t = Math.min(t, d);
+    audio.currentTime = Math.max(0, t);
+    updateTime();
+  }
+  function setSpeed(v, save) {
+    speed = Math.min(3, Math.max(0.5, Math.round(v * 20) / 20));
+    audio.defaultPlaybackRate = speed;
+    audio.playbackRate = speed;
+    updateSpeedUI();
+    if (save !== false) kvSet("speed", speed);
+  }
+  function saveProgress(force) {
+    var row = cur();
+    if (!row || !audio.src) return;
+    if (!force && Date.now() - lastSaved < 3000) return;
+    var c = audio.currentTime || 0;
+    if (!isFinite(c)) return;
+    row.pos = c;
+    lastSaved = Date.now();
+    persistRow(row);
+    updateRowBar(row);
+  }
+
+  audio.addEventListener("loadedmetadata", function () {
+    var row = cur();
+    var d = audio.duration;
+    if (row && isFinite(d)) { row.dur = d; persistRow(row); }
+    var p = pendingSeek || 0;
+    if (isFinite(d) && p > d - 3) p = 0;
+    if (p > 0) audio.currentTime = p;
+    pendingSeek = 0;
+    audio.playbackRate = speed;
+    setEnabled(true);
+    updateTime();
+    renderLibrary();
+    if (pendingPlay) { pendingPlay = false; audio.play().catch(function () {}); }
+  });
+  audio.addEventListener("timeupdate", function () { updateTime(); saveProgress(false); });
+  audio.addEventListener("play", updatePlayBtn);
+  audio.addEventListener("pause", function () { updatePlayBtn(); saveProgress(true); });
+  audio.addEventListener("ended", function () {
+    var row = cur();
+    if (row) { row.pos = 0; persistRow(row); updateRowBar(row); }
+    updatePlayBtn();
+  });
+  audio.addEventListener("error", function () {
+    if (currentId && audio.src) note("This file could not be played. Try an MP3 or M4A.");
+  });
+  window.addEventListener("pagehide", function () { saveProgress(true); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) saveProgress(true); });
+
+  /* ---------- Adding and removing ---------- */
+  async function addFiles(list) {
+    var files = Array.prototype.slice.call(list).filter(function (f) { return !f.type || /^(audio|video)\//.test(f.type) || AUDIO_EXT.test(f.name); });
+    if (!files.length) { note("That does not look like an audio file. Try an MP3."); return; }
+    var firstId = null, failed = 0;
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i];
+      var dup = library.find(function (r) { return r.name === f.name && r.size === f.size; });
+      if (dup) { firstId = firstId || dup.id; continue; }
+      var row = { id: uid(), name: f.name, size: f.size, added: Date.now(), pos: 0, dur: 0, saved: !!db };
+      if (db) {
+        try {
+          await idb(["tracks", "blobs"], "readwrite", function (t) {
+            t.objectStore("blobs").put(f, row.id);
+            return t.objectStore("tracks").put(row);
+          });
+        } catch (e) { row.saved = false; }
+      }
+      if (!row.saved) { sessionBlobs.set(row.id, f); failed++; }
+      library.unshift(row);
+      firstId = firstId || row.id;
+    }
+    if (failed) note("Could not save " + (failed === 1 ? "this file" : failed + " files") + " in browser storage. It will play now but will not be here next time. Very large files can hit the storage limit.");
+    renderLibrary();
+    if (firstId) loadTrack(firstId, false);
+  }
+  function onRemove(row) {
+    if (pendingRemove !== row.id) {
+      pendingRemove = row.id;
+      clearTimeout(removeTimer);
+      removeTimer = setTimeout(function () { pendingRemove = null; renderLibrary(); }, 3500);
+      renderLibrary();
+      return;
+    }
+    doRemove(row);
+  }
+  async function doRemove(row) {
+    pendingRemove = null;
+    clearTimeout(removeTimer);
+    if (row.id === currentId) unload();
+    library = library.filter(function (r) { return r.id !== row.id; });
+    sessionBlobs.delete(row.id);
+    renderLibrary();
+    if (db) {
+      try {
+        await idb(["tracks", "blobs"], "readwrite", function (t) {
+          t.objectStore("blobs").delete(row.id);
+          return t.objectStore("tracks").delete(row.id);
+        });
+      } catch (e) {}
+    }
+  }
+
+  /* ---------- Lock screen controls ---------- */
+  function setMediaSession(row) {
+    if (!("mediaSession" in navigator)) return;
+    try {
+      var ms = navigator.mediaSession;
+      ms.metadata = new MediaMetadata({ title: stripExt(row.name), artist: "Pocket Audio Player" });
+      ms.setActionHandler("play", function () { audio.play(); });
+      ms.setActionHandler("pause", function () { audio.pause(); });
+      ms.setActionHandler("seekbackward", function () { skip(-10); });
+      ms.setActionHandler("seekforward", function () { skip(10); });
+      ms.setActionHandler("seekto", function (d) { if (d && typeof d.seekTime === "number") audio.currentTime = d.seekTime; });
+    } catch (e) {}
+  }
+
+  /* ---------- Wiring ---------- */
+  PRESETS.forEach(function (v) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.dataset.v = String(v);
+    b.textContent = v + "×";
+    b.addEventListener("click", function () { setSpeed(v); });
+    $("chips").appendChild(b);
+  });
+  ["file", "file2"].forEach(function (id) {
+    $(id).addEventListener("change", function () {
+      if (this.files && this.files.length) addFiles(this.files);
+      this.value = "";
+    });
+  });
+  $("play").addEventListener("click", togglePlay);
+  $("back").addEventListener("click", function () { skip(-10); });
+  $("fwd").addEventListener("click", function () { skip(10); });
+  $("slower").addEventListener("click", function () { setSpeed(speed - 0.05); });
+  $("faster").addEventListener("click", function () { setSpeed(speed + 0.05); });
+
+  var seek = $("seek");
+  seek.addEventListener("input", function () {
+    scrubbing = true;
+    seek.style.setProperty("--p", (seek.value / 10) + "%");
+    updateTime();
+  });
+  seek.addEventListener("change", function () {
+    var d = audio.duration;
+    if (isFinite(d)) audio.currentTime = (seek.value / 1000) * d;
+    scrubbing = false;
+    updateTime();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (!currentId || e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = e.target && e.target.tagName;
+    if (e.key === "ArrowLeft") { e.preventDefault(); skip(-10); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); skip(10); }
+    else if (e.key === " " && tag !== "BUTTON" && tag !== "A") { e.preventDefault(); togglePlay(); }
+  });
+
+  var dragDepth = 0;
+  function hasFiles(e) { return e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") !== -1; }
+  document.addEventListener("dragenter", function (e) { if (hasFiles(e)) { dragDepth++; document.body.classList.add("dragging"); } });
+  document.addEventListener("dragleave", function (e) { if (hasFiles(e)) { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) document.body.classList.remove("dragging"); } });
+  document.addEventListener("dragover", function (e) { if (hasFiles(e)) e.preventDefault(); });
+  document.addEventListener("drop", function (e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    dragDepth = 0;
+    document.body.classList.remove("dragging");
+    addFiles(e.dataTransfer.files);
+  });
+
+  async function init() {
+    renderNow();
+    renderLibrary();
+    updateSpeedUI();
+    try { db = await openDB(); } catch (e) { db = null; }
+    if (!db) {
+      note("This browser is blocking saved storage here. Files will play, but they will not be kept for next time.");
+      return;
+    }
+    try {
+      var rows = await idb("tracks", "readonly", function (t) { return t.objectStore("tracks").getAll(); });
+      library = (rows || []).sort(function (a, b) { return b.added - a.added; });
+    } catch (e) { library = []; }
+    var sp = await kvGet("speed");
+    if (typeof sp === "number") setSpeed(sp, false);
+    renderLibrary();
+    var last = await kvGet("last");
+    if (last && library.some(function (r) { return r.id === last; })) await loadTrack(last, false);
+  }
+  init();
+})();
+</script>
+
+</body></html>

@@ -1,0 +1,25 @@
+CYD PC final version (v5.0) - DRAFT change request for the Flash CYD PC session
+Start from the v4.7 project in this session. Keep everything in v4.7 unless a section below changes it.
+Standing rules: all art and lettering original (no movie logos, film stills, copied artwork or copied fonts); flash the full merged .bin at 0x0 in DIO mode on the ES3C40P (VID 0x303a, was COM51).
+Only the sections Shua picks go in. Delete the others before sending.
+
+[A] Sharp screen: draw at the panel's full 480x320
+- Replace the 320x240 canvas + 4/3 nearest-neighbour stretch with a native 480x320 canvas (PSRAM, 307 KB at 16-bit), flushed 1:1 with the existing dirty-tile scheme.
+- Move every app, game and dialog to 480x320 layouts. Use a layout scale helper (e.g. SX(x)=x*3/2, SY(y)=y*4/3) as a first pass, then hand-fix screens that look off. Code that writes canvasPixels directly (games, JPEG loader, rotated sprites) must use the new width/stride.
+- Touch: map raw touch straight to 480x320 (no letterbox offset); keep the calibration screen working.
+- Fonts: regenerate the Shire sans at sizes that suit 480x320 (keep it 1-bit, drawn once). Normal theme can use the built-in fonts at the new sizes.
+- Armory picture area and Book of Names portraits grow to match; update both README.txt files with the new best sizes.
+- If a full port is too big for one pass, do it in stages (home, status bar, dialogs, settings first; then apps; then games) and keep every stage building and flashable.
+
+[B] Fit and bug sweep on v4.7
+- Go through every app, game, dialog and settings row in both themes and fix any text that runs over, gets cut off or overlaps (the Shire font is about 15-20% wider than the built-in one). Prefer measuring with textWidth and shrinking/wrapping over fixed offsets.
+- Fix these problems Shua saw on the screen: <Shua's list goes here>
+- Check that /armory/README.txt and /people/README.txt get written, that JPEG pictures load, that the Bluetooth background scan works, and that the Shire sounds play. Report anything that can't be checked without the screen.
+
+[C] Power switch slot in the case
+- Hardware: slide switch (e.g. SS12D00) in the battery's red wire, between battery + and the board's BAT+ pad. Black stays on the UART GND pin. The switch must be ON to charge.
+- Add a matching switch opening and a holder to the 4.0" case back shell (3MF), clear of the battery bay, speaker and screw bosses. Re-run the fit check and export a new 3MF.
+
+[D] Save the code somewhere safe and tag it final
+- The source lives only in a temp/scratch folder on Shua's PC (cyd-pc-extract3\cyd-pc). Copy the whole project, including lib/TFT_eSPI, the bin folder, mkfont.py and README, to a permanent folder (for example Documents\CYD-PC) and zip it.
+- Set FW_VERSION "5.0", update the README with the flash steps, the SD-card picture folders and sizes, and the feature list.

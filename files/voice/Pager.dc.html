@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concept B: The Pager</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B8441A}a:hover{color:#8A2E1A}
+</style>
+</helmet>
+<div style="width: 1120px; height: 980px; box-sizing: border-box; padding: 48px 56px; background: #F2F4F6; color: #16202A; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 0.12em; color: #B8441A; font-weight: 600">CONCEPT B · USES YOUR ROTARY ENCODER</p>
+<h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 46px; line-height: 1.05; font-weight: 700">The Pager</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.5; color: #4A5563">A landscape body with one knob. Hold the knob down to talk, and turn it to scroll through steps, past answers, or the word list.</p>
+</header>
+
+<div style="display: flex; gap: 32px; align-items: flex-start">
+
+<div style="background: #FFFFFF; border: 1px solid #D5DBE1; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #4A5563; font-weight: 600">FRONT · TO SCALE</span>
+<div style="position: relative; width: 560px; height: 320px">
+<div style="position: absolute; left: 50px; top: 20px; width: 480px; height: 252px; border-radius: 30px; background: {{shell}}; box-shadow: 0 18px 32px rgba(22,32,42,0.22), inset 0 0 0 2px rgba(255,255,255,0.10)"></div>
+<div style="position: absolute; left: 90px; top: 132px; width: 28px; display: flex; flex-wrap: wrap; gap: 5px">
+<span style="width: 6px; height: 6px; border-radius: 50%; background: #07090B; border: 1px solid rgba(255,255,255,0.25)"></span>
+<span style="width: 6px; height: 6px; border-radius: 50%; background: #07090B; border: 1px solid rgba(255,255,255,0.25)"></span>
+<span style="width: 6px; height: 6px; border-radius: 50%; background: #07090B; border: 1px solid rgba(255,255,255,0.25)"></span>
+<span style="width: 6px; height: 6px; border-radius: 50%; background: #07090B; border: 1px solid rgba(255,255,255,0.25)"></span>
+<span style="width: 6px; height: 6px; border-radius: 50%; background: #07090B; border: 1px solid rgba(255,255,255,0.25)"></span>
+<span style="width: 6px; height: 6px; border-radius: 50%; background: #07090B; border: 1px solid rgba(255,255,255,0.25)"></span>
+<span style="width: 6px; height: 6px; border-radius: 50%; background: #07090B; border: 1px solid rgba(255,255,255,0.25)"></span>
+<span style="width: 6px; height: 6px; border-radius: 50%; background: #07090B; border: 1px solid rgba(255,255,255,0.25)"></span>
+<span style="width: 6px; height: 6px; border-radius: 50%; background: #07090B; border: 1px solid rgba(255,255,255,0.25)"></span>
+</div>
+<div style="position: absolute; left: 153px; top: 88px; width: 160px; height: 116px; border-radius: 6px; background: #07090B; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08)">
+<div style="position: absolute; left: 15px; top: 24px; width: 130px; height: 65px; background: #000000; box-sizing: border-box; padding: 4px 7px; display: flex; flex-direction: column; justify-content: center; font-family: VT323, monospace; color: {{oled}}">
+<span style="font-size: 12px; line-height: 1">STEP 2/3</span>
+<span style="font-size: 17px; line-height: 1.1">(x+4)(x−1)=0</span>
+<span style="font-size: 11px; line-height: 1">turn for more ›</span>
+</div>
+</div>
+<div style="position: absolute; left: 434px; top: 104px; width: 84px; height: 84px; box-sizing: border-box; border-radius: 50%; background: #15191E; border: 3px solid rgba(255,255,255,0.22); box-shadow: 0 4px 0 rgba(0,0,0,0.35)">
+<div style="position: absolute; left: 12px; top: 12px; width: 54px; height: 54px; border-radius: 50%; background: #1F252C"></div>
+<div style="position: absolute; left: 37px; top: 8px; width: 4px; height: 20px; border-radius: 2px; background: rgba(255,255,255,0.75)"></div>
+</div>
+<div style="position: absolute; left: 426px; top: 198px; width: 100px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; color: {{engrave}}">HOLD · TURN</div>
+<div style="position: absolute; left: 110px; top: 228px; width: 6px; height: 6px; border-radius: 50%; background: #FF8A3D; box-shadow: 0 0 6px #FF8A3D"></div>
+<div style="position: absolute; left: 63px; top: 244px; width: 70px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.12em; color: {{engrave}}">CHARGE</div>
+<div style="position: absolute; left: 342px; top: 244px; width: 64px; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.12em; color: {{engrave}}">CODE</div>
+<div style="position: absolute; left: 86px; top: 264px; width: 54px; height: 14px; box-sizing: border-box; border-radius: 7px; background: #07090B; border: 1px solid rgba(255,255,255,0.2)"></div>
+<div style="position: absolute; left: 347px; top: 264px; width: 54px; height: 14px; box-sizing: border-box; border-radius: 7px; background: #07090B; border: 1px solid rgba(255,255,255,0.2)"></div>
+<div style="position: absolute; left: 28px; top: 20px; width: 1px; height: 252px; background: #6B7682"></div>
+<div style="position: absolute; left: 24px; top: 20px; width: 9px; height: 1px; background: #6B7682"></div>
+<div style="position: absolute; left: 24px; top: 271px; width: 9px; height: 1px; background: #6B7682"></div>
+<div style="position: absolute; left: 20px; top: 122px; writing-mode: vertical-rl; transform: rotate(180deg); background: #FFFFFF; padding: 4px 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4A5563">42 mm</div>
+<div style="position: absolute; left: 50px; top: 302px; width: 480px; height: 1px; background: #6B7682"></div>
+<div style="position: absolute; left: 50px; top: 298px; width: 1px; height: 9px; background: #6B7682"></div>
+<div style="position: absolute; left: 529px; top: 298px; width: 1px; height: 9px; background: #6B7682"></div>
+<div style="position: absolute; left: 50px; top: 294px; width: 480px; display: flex; justify-content: center"><span style="background: #FFFFFF; padding: 0 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4A5563">80 mm</span></div>
+</div>
+
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em; color: #4A5563; font-weight: 600">BOTTOM CUT</span>
+<div style="position: relative; width: 560px; height: 200px">
+<div style="position: absolute; left: 50px; top: 38px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #4A5563">FRONT</div>
+<div style="position: absolute; left: 300px; top: 30px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #4A5563">knob adds 7 mm →</div>
+<div style="position: absolute; left: 434px; top: 18px; width: 84px; height: 42px; border-radius: 8px 8px 2px 2px; background: #15191E"></div>
+<div style="position: absolute; left: 50px; top: 60px; width: 480px; height: 102px; box-sizing: border-box; border-radius: 18px; border: 2px solid {{shell}}; background: #F7F8FA"></div>
+<div style="position: absolute; left: 62px; top: 68px; width: 84px; height: 18px; border-radius: 2px; background: #2F5D8A"></div>
+<div style="position: absolute; left: 152px; top: 68px; width: 162px; height: 18px; border-radius: 2px; background: #0B0E12"></div>
+<div style="position: absolute; left: 320px; top: 68px; width: 108px; height: 24px; border-radius: 2px; background: #7D8B99"></div>
+<div style="position: absolute; left: 440px; top: 68px; width: 72px; height: 39px; border-radius: 3px; background: #B8441A"></div>
+<div style="position: absolute; left: 148px; top: 107px; width: 370px; height: 10px; background: #C79A4B"></div>
+<div style="position: absolute; left: 62px; top: 117px; width: 102px; height: 18px; border-radius: 2px; background: #3E7D4F"></div>
+<div style="position: absolute; left: 176px; top: 117px; width: 300px; height: 36px; border-radius: 4px; background: #9DB7D1"></div>
+<div style="position: absolute; left: 50px; top: 168px; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #4A5563">BACK</div>
+<div style="position: absolute; left: 542px; top: 60px; width: 1px; height: 102px; background: #6B7682"></div>
+<div style="position: absolute; left: 535px; top: 88px; writing-mode: vertical-rl; transform: rotate(180deg); background: #FFFFFF; padding: 3px 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #4A5563">17 mm</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 14px; font-size: 12px; color: #2C3744">
+<span style="display: flex; align-items: center; gap: 7px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #2F5D8A"></span>INMP441 mic</span>
+<span style="display: flex; align-items: center; gap: 7px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #0B0E12"></span>OLED</span>
+<span style="display: flex; align-items: center; gap: 7px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #7D8B99"></span>S3 Super Mini</span>
+<span style="display: flex; align-items: center; gap: 7px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #B8441A"></span>Encoder (EC11)</span>
+<span style="display: flex; align-items: center; gap: 7px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #C79A4B"></span>Protoboard</span>
+<span style="display: flex; align-items: center; gap: 7px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #3E7D4F"></span>TP4056 charger</span>
+<span style="display: flex; align-items: center; gap: 7px"><span style="width: 12px; height: 12px; border-radius: 3px; background: #9DB7D1"></span>1100 mAh LiPo</span>
+</div>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<strong style="font-family: 'Space Grotesk', sans-serif; font-size: 34px; font-weight: 600; letter-spacing: -0.01em">80 × 42 × 17 mm</strong>
+<span style="font-size: 13px; color: #4A5563">Plus about 7 mm for the knob. These are estimates, so measure your encoder.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #B8441A; font-weight: 600">LAYOUT</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #2C3744"><strong>Board, left to right:</strong> the OLED, the S3 (USB-C pointing down), and the encoder, on a 4 × 6 cm board trimmed to 60 × 38 mm.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #2C3744"><strong>Left of the board:</strong> the mic, glued to the front of the case behind a grid of holes and connected with short wires.</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #2C3744"><strong>Back:</strong> the charger in the bottom-left corner and the battery across the rest.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.1em; color: #B8441A; font-weight: 600">WHAT THE KNOB DOES</h2>
+<ul style="margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; color: #2C3744">
+<li><strong>Hold it down:</strong> listen for words</li>
+<li><strong>Turn:</strong> scroll through answers and steps</li>
+<li><strong>Click:</strong> switch between answer, steps, and graph</li>
+<li><strong>Turn while idle:</strong> scroll through the word list to remind yourself what it knows</li>
+</ul>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<div style="background: #E6F2EE; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 14px; color: #0F5246">Good</strong>
+<ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: #1F3A34">
+<li>Best for step-by-step answers</li>
+<li>Uses a part you already have</li>
+<li>The mic faces you</li>
+</ul>
+</div>
+<div style="background: #FBF1DC; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 14px; color: #6B4A0A">Watch out</strong>
+<ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; color: #4A3A12">
+<li>Thickest and widest of the three</li>
+<li>Uses 3 more pins</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"shell":{"editor":"color","default":"#2A3038","options":["#2A3038","#D9541E","#E9E6DF","#2F5D8A"]},"oled":{"editor":"color","default":"#DDEBFF","options":["#DDEBFF","#5CC8FF","#FFD84D"]},"$preview":{"width":1120,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const shell = this.props.shell ?? '#2A3038';
+    const oled = this.props.oled ?? '#DDEBFF';
+    const hex = String(shell).replace('#', '');
+    let light = false;
+    if (hex.length >= 6) {
+      const r = parseInt(hex.slice(0, 2), 16), g = parseInt(hex.slice(2, 4), 16), b = parseInt(hex.slice(4, 6), 16);
+      light = (0.299 * r + 0.587 * g + 0.114 * b) > 150;
+    }
+    return { shell, oled, engrave: light ? 'rgba(22,32,42,0.62)' : 'rgba(255,255,255,0.72)' };
+  }
+}
+</script>
+</body>
+</html>
