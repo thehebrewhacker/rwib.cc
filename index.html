@@ -79,9 +79,9 @@
   .proj { border: 1px solid var(--line); border-radius: 18px; background: var(--card); margin-bottom: 10px; overflow: hidden; }
   .proj > .item { border-bottom: 0; }
   .proj .chev { flex: none; color: var(--muted); font-size: 18px; transition: transform .2s; }
-  .proj.open .chev { transform: rotate(90deg); color: var(--accent); }
+  .proj.open > .item .chev { transform: rotate(90deg); color: var(--accent); }
   .files { display: none; border-top: 1px solid var(--line); background: #f7f5ef; }
-  .proj.open .files { display: block; }
+  .proj.open > .files { display: block; }
   .files .item { padding: 11px 16px 11px 24px; gap: 12px; }
   .files .ic { width: 32px; height: 32px; font-size: 14px; border-radius: 9px; background: var(--card); }
   .files .t { font-weight: 500; font-size: 14px; white-space: nowrap; }
